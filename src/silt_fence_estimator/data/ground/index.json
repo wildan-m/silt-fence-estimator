@@ -1,0 +1,353 @@
+{
+ "al-talladega": {
+  "credit": "U.S. Geological Survey, 3D Elevation Program (3DEP), 1 m bare-earth elevation",
+  "empty_share": 0.0,
+  "epsg": 26916,
+  "fetched_on": "2026-12-22",
+  "licence": "Public domain (USGS)",
+  "place": "Road corridor, Clay County, Alabama",
+  "source": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer",
+  "surveys": [
+   {
+    "project": "AL_17County_2020_B20",
+    "published": "2022-07-28",
+    "surveyed_from": "2020-12-09",
+    "surveyed_to": "2021-02-23",
+    "vertical_datum": "North American Vertical Datum of 1988 (NAVD 88)"
+   }
+  ]
+ },
+ "fl-blackwater": {
+  "credit": "U.S. Geological Survey, 3D Elevation Program (3DEP), 1 m bare-earth elevation",
+  "empty_share": 0.0,
+  "epsg": 26916,
+  "fetched_on": "2026-12-22",
+  "licence": "Public domain (USGS)",
+  "place": "Pine uplands, Santa Rosa County, Florida",
+  "source": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer",
+  "surveys": [
+   {
+    "project": "FL_Panhandle_B1_2018",
+    "published": "2020-03-30",
+    "surveyed_from": "2018-03-31",
+    "surveyed_to": "2018-05-10",
+    "vertical_datum": "North American Vertical Datum of 1988 (NAVD 88)"
+   }
+  ]
+ },
+ "ga-interstate": {
+  "credit": "U.S. Geological Survey, 3D Elevation Program (3DEP), 1 m bare-earth elevation",
+  "empty_share": 0.0,
+  "epsg": 26917,
+  "fetched_on": "2026-12-22",
+  "licence": "Public domain (USGS)",
+  "place": "Interstate frontage, Greene County, Georgia",
+  "source": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer",
+  "surveys": [
+   {
+    "project": "GA_Statewide_2018_B18_DRRA",
+    "published": "2022-05-31",
+    "surveyed_from": "2018-11-27",
+    "surveyed_to": "2019-04-24",
+    "vertical_datum": "North American Vertical Datum of 1988 (NAVD 88)"
+   }
+  ]
+ },
+ "ga-oconee": {
+  "credit": "U.S. Geological Survey, 3D Elevation Program (3DEP), 1 m bare-earth elevation",
+  "empty_share": 0.0,
+  "epsg": 26917,
+  "fetched_on": "2026-12-22",
+  "licence": "Public domain (USGS)",
+  "place": "River bluff, Greene County, Georgia",
+  "source": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer",
+  "surveys": [
+   {
+    "project": "GA_Central_2019_B19",
+    "published": "2023-02-16",
+    "surveyed_from": "2019-12-18",
+    "surveyed_to": "2020-06-14",
+    "vertical_datum": "North American Vertical Datum of 1988 (NAVD 88)"
+   },
+   {
+    "project": "GA_Statewide_2018_B18_DRRA",
+    "published": "2022-05-31",
+    "surveyed_from": "2018-11-27",
+    "surveyed_to": "2019-04-24",
+    "vertical_datum": "North American Vertical Datum of 1988 (NAVD 88)"
+   }
+  ]
+ },
+ "ga-reservoir": {
+  "credit": "U.S. Geological Survey, 3D Elevation Program (3DEP), 1 m bare-earth elevation",
+  "empty_share": 0.0,
+  "epsg": 26917,
+  "fetched_on": "2026-12-22",
+  "licence": "Public domain (USGS)",
+  "place": "Reservoir shore, Lincoln County, Georgia",
+  "source": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer",
+  "surveys": [
+   {
+    "project": "SC_SavannahPeeDee_2019_B19",
+    "published": "2022-05-06",
+    "surveyed_from": "2020-01-01",
+    "surveyed_to": "2022-01-12",
+    "vertical_datum": "North American Vertical Datum of 1988 (NAVD 88)"
+   },
+   {
+    "project": "GA_Statewide_2018_B18_DRRA",
+    "published": "2022-05-31",
+    "surveyed_from": "2018-11-27",
+    "surveyed_to": "2019-04-24",
+    "vertical_datum": "North American Vertical Datum of 1988 (NAVD 88)"
+   }
+  ]
+ },
+ "ga-satilla": {
+  "credit": "U.S. Geological Survey, 3D Elevation Program (3DEP), 1 m bare-earth elevation",
+  "empty_share": 0.0,
+  "epsg": 26917,
+  "fetched_on": "2026-12-22",
+  "licence": "Public domain (USGS)",
+  "place": "Flatwoods, Ware County, Georgia",
+  "source": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer",
+  "surveys": [
+   {
+    "project": "GA_Statewide_2018_B18_DRRA",
+    "published": "2022-05-31",
+    "surveyed_from": "2018-11-27",
+    "surveyed_to": "2019-04-24",
+    "vertical_datum": "North American Vertical Datum of 1988 (NAVD 88)"
+   }
+  ]
+ },
+ "nc-south-mountains": {
+  "credit": "U.S. Geological Survey, 3D Elevation Program (3DEP), 1 m bare-earth elevation",
+  "empty_share": 0.0,
+  "epsg": 26917,
+  "fetched_on": "2026-12-22",
+  "licence": "Public domain (USGS)",
+  "place": "Mountain slope, Burke County, North Carolina",
+  "source": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer",
+  "surveys": [
+   {
+    "project": "NC_Phase_4_CentralWestNC_GEIGER_A16",
+    "published": "2024-06-10",
+    "surveyed_from": "2016-02-27",
+    "surveyed_to": "2017-10-30",
+    "vertical_datum": "North American Vertical Datum of 1988 (NAVD 88)"
+   },
+   {
+    "project": "NC_Phase5_2018_A18",
+    "published": "2022-05-12",
+    "surveyed_from": "2017-02-11",
+    "surveyed_to": "2017-04-11",
+    "vertical_datum": "North American Vertical Datum of 1988 (NAVD 88)"
+   }
+  ]
+ },
+ "sc-sandhills": {
+  "credit": "U.S. Geological Survey, 3D Elevation Program (3DEP), 1 m bare-earth elevation",
+  "empty_share": 0.0,
+  "epsg": 26917,
+  "fetched_on": "2026-12-22",
+  "licence": "Public domain (USGS)",
+  "place": "Sandhills, Chesterfield County, South Carolina",
+  "source": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer",
+  "surveys": [
+   {
+    "project": "SC_SavannahPeeDee_2019_B19",
+    "published": "2022-05-06",
+    "surveyed_from": "2020-01-01",
+    "surveyed_to": "2022-01-12",
+    "vertical_datum": "North American Vertical Datum of 1988 (NAVD 88)"
+   }
+  ]
+ },
+ "sc-wateree": {
+  "credit": "U.S. Geological Survey, 3D Elevation Program (3DEP), 1 m bare-earth elevation",
+  "empty_share": 0.0,
+  "epsg": 26917,
+  "fetched_on": "2026-12-22",
+  "licence": "Public domain (USGS)",
+  "place": "Upper Coastal Plain, Sumter County, South Carolina",
+  "source": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer",
+  "surveys": [
+   {
+    "project": "SC_SavannahPeeDee_2019_B19",
+    "published": "2022-05-06",
+    "surveyed_from": "2020-01-01",
+    "surveyed_to": "2022-01-12",
+    "vertical_datum": "North American Vertical Datum of 1988 (NAVD 88)"
+   },
+   {
+    "project": "SC_East_Central_2017",
+    "published": "2020-03-30",
+    "surveyed_from": "2018-04-11",
+    "surveyed_to": "2018-04-18",
+    "vertical_datum": "North American Vertical Datum of 1988 (NAVD 88)"
+   }
+  ]
+ },
+ "tn-plateau": {
+  "credit": "U.S. Geological Survey, 3D Elevation Program (3DEP), 1 m bare-earth elevation",
+  "empty_share": 0.0,
+  "epsg": 26916,
+  "fetched_on": "2026-12-22",
+  "licence": "Public domain (USGS)",
+  "place": "Cumberland Plateau, Marion County, Tennessee",
+  "source": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer",
+  "surveys": [
+   {
+    "project": "TN_HamiltonCounty_B25",
+    "published": "2026-04-29",
+    "surveyed_from": "2025-04-08",
+    "surveyed_to": "2025-04-09",
+    "vertical_datum": "North American Vertical Datum of 1988 (NAVD 88)"
+   },
+   {
+    "project": "TN_WestTN_2019_B19",
+    "published": "2022-06-02",
+    "surveyed_from": "2015-12-17",
+    "surveyed_to": "2021-01-17",
+    "vertical_datum": "North American Vertical Datum of 1988 (NAVD 88)"
+   },
+   {
+    "project": "TN_27County_blk4_2015",
+    "published": "2020-03-30",
+    "surveyed_from": "2015-12-03",
+    "surveyed_to": "2016-01-13",
+    "vertical_datum": "North American Vertical Datum of 1988 (NAVD 88)"
+   }
+  ]
+ },
+ "tune-al-conecuh": {
+  "credit": "U.S. Geological Survey, 3D Elevation Program (3DEP), 1 m bare-earth elevation",
+  "empty_share": 0.0,
+  "epsg": 26916,
+  "fetched_on": "2026-12-22",
+  "licence": "Public domain (USGS)",
+  "place": "Coastal Plain corridor, Escambia County, Alabama",
+  "source": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer",
+  "surveys": [
+   {
+    "project": "AL_25Co_B6_2017",
+    "published": "2020-03-16",
+    "surveyed_from": "2017-03-19",
+    "surveyed_to": "2018-12-18",
+    "vertical_datum": "North American Vertical Datum of 1988 (NAVD 88)"
+   },
+   {
+    "project": "FL_Panhandle_B1_2018",
+    "published": "2020-03-30",
+    "surveyed_from": "2018-03-31",
+    "surveyed_to": "2018-05-10",
+    "vertical_datum": "North American Vertical Datum of 1988 (NAVD 88)"
+   },
+   {
+    "project": "AL_EscambiaCo_2013",
+    "published": "2020-03-30",
+    "surveyed_from": "2013-01-22",
+    "surveyed_to": "2013-01-31",
+    "vertical_datum": "North American Vertical Datum of 1988 (NAVD 88)"
+   }
+  ]
+ },
+ "tune-ga-foothills": {
+  "credit": "U.S. Geological Survey, 3D Elevation Program (3DEP), 1 m bare-earth elevation",
+  "empty_share": 0.0,
+  "epsg": 26916,
+  "fetched_on": "2026-12-22",
+  "licence": "Public domain (USGS)",
+  "place": "Blue Ridge foothills, Gilmer County, Georgia",
+  "source": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer",
+  "surveys": [
+   {
+    "project": "GA_Statewide_2018_B18_DRRA",
+    "published": "2022-05-31",
+    "surveyed_from": "2018-11-27",
+    "surveyed_to": "2019-04-24",
+    "vertical_datum": "North American Vertical Datum of 1988 (NAVD 88)"
+   }
+  ]
+ },
+ "tune-ga-piedmont": {
+  "credit": "U.S. Geological Survey, 3D Elevation Program (3DEP), 1 m bare-earth elevation",
+  "empty_share": 0.0,
+  "epsg": 26917,
+  "fetched_on": "2026-12-22",
+  "licence": "Public domain (USGS)",
+  "place": "Piedmont, Jones County, Georgia",
+  "source": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer",
+  "surveys": [
+   {
+    "project": "GA_Central_2019_B19",
+    "published": "2023-02-16",
+    "surveyed_from": "2019-12-18",
+    "surveyed_to": "2020-06-14",
+    "vertical_datum": "North American Vertical Datum of 1988 (NAVD 88)"
+   }
+  ]
+ },
+ "tune-sc-francis-marion": {
+  "credit": "U.S. Geological Survey, 3D Elevation Program (3DEP), 1 m bare-earth elevation",
+  "empty_share": 0.0,
+  "epsg": 26917,
+  "fetched_on": "2026-12-22",
+  "licence": "Public domain (USGS)",
+  "place": "Lower Coastal Plain, Berkeley County, South Carolina",
+  "source": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer",
+  "surveys": [
+   {
+    "project": "SC_Berkeley_2016",
+    "published": "2020-03-30",
+    "surveyed_from": "2016-12-16",
+    "surveyed_to": "2017-03-09",
+    "vertical_datum": "North American Vertical Datum of 1988 (NAVD 88)"
+   }
+  ]
+ },
+ "tune-sc-sumter": {
+  "credit": "U.S. Geological Survey, 3D Elevation Program (3DEP), 1 m bare-earth elevation",
+  "empty_share": 0.0,
+  "epsg": 26917,
+  "fetched_on": "2026-12-22",
+  "licence": "Public domain (USGS)",
+  "place": "Piedmont forest, Newberry County, South Carolina",
+  "source": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer",
+  "surveys": [
+   {
+    "project": "SC_Northern_D24",
+    "published": "2026-04-16",
+    "surveyed_from": "2024-12-05",
+    "surveyed_to": "2025-02-19",
+    "vertical_datum": "North American Vertical Datum of 1988 (NAVD 88)"
+   },
+   {
+    "project": "SC_SavannahPeeDee_2019_B19",
+    "published": "2022-05-06",
+    "surveyed_from": "2020-01-01",
+    "surveyed_to": "2022-01-12",
+    "vertical_datum": "North American Vertical Datum of 1988 (NAVD 88)"
+   }
+  ]
+ },
+ "tune-tn-natchez": {
+  "credit": "U.S. Geological Survey, 3D Elevation Program (3DEP), 1 m bare-earth elevation",
+  "empty_share": 0.0,
+  "epsg": 26916,
+  "fetched_on": "2026-12-22",
+  "licence": "Public domain (USGS)",
+  "place": "Dissected uplands, Henderson County, Tennessee",
+  "source": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer",
+  "surveys": [
+   {
+    "project": "TN_WestCentral_B1_2017",
+    "published": "2020-03-30",
+    "surveyed_from": "2017-03-03",
+    "surveyed_to": "2017-03-19",
+    "vertical_datum": "North American Vertical Datum of 1988 (NAVD 88)"
+   }
+  ]
+ }
+}
