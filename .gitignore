@@ -1,0 +1,26 @@
+# Python
+.venv/
+__pycache__/
+*.egg-info/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+
+# Front end
+node_modules/
+web/dist/
+web/test-results/
+web/playwright-report/
+*.tsbuildinfo
+
+# What a running desk writes: database, uploads, fetched ground, cached answers
+var/
+*.sqlite3
+*.sqlite3-*
+
+# Real settings. The template is the only one that belongs here.
+.env
+.env.*
+!.env.template
+
+.DS_Store
