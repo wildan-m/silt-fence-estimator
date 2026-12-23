@@ -11,6 +11,7 @@ from silt_fence_estimator.accuracy.compare import measure_control, outline_of, r
 from silt_fence_estimator.accuracy.control import ControlSite, Stretch, rectangle, reported_control_sites, slope
 from silt_fence_estimator.method.boundary import check
 from silt_fence_estimator.method.decide import Way, Why
+from silt_fence_estimator.method.gather import LEAST_M2, gathering_places
 from silt_fence_estimator.method.ground import ground_from_heights
 from silt_fence_estimator.method.measure import Measurement, drained_m2, measure
 from silt_fence_estimator.method.plane import Array, LonLat, SitePlane
@@ -248,6 +249,23 @@ def test_all_the_water_of_a_tilted_site_leaves_over_its_lower_side() -> None:
     assert drained.sum() == pytest.approx(boundary.area_m2, rel=0.01)
     lower = np.isclose(measurement.stations.outward[:, 1], -1, atol=0.01)
     assert drained[lower].sum() == pytest.approx(boundary.area_m2, rel=0.05)
+
+
+def test_a_gully_narrower_than_a_run_is_marked_as_a_gathering_place() -> None:
+    """A gully 4 m wide down the middle of a tilted site takes in half of it and leaves over the lower side."""
+    made = site(lambda u, v: np.asarray(100 + 0.05 * v + 0.02 * np.abs(u) - 0.5 * np.clip(1 - np.abs(u) / 2, 0, 1)))
+    measurement, ground = measure_control(made)
+    drained = drained_m2(outline_of(made), ground, measurement.stations)
+    [place] = gathering_places(measurement.lines, measurement.stations, drained)
+    assert place.at_m == pytest.approx(120 + 80 + 60, abs=3)  # the middle of the lower side
+    assert place.area_m2 > LEAST_M2
+
+
+def test_an_even_slope_has_no_gathering_place() -> None:
+    made = site(slope(5, 180), lat=33.3)
+    measurement, ground = measure_control(made)
+    drained = drained_m2(outline_of(made), ground, measurement.stations)
+    assert gathering_places(measurement.lines, measurement.stations, drained) == []
 
 
 def test_run_positions_are_measured_from_the_first_corner() -> None:

@@ -33,8 +33,8 @@ LEVELS = {
     ),
     "spikes": (
         f"{TREES_PER_HECTARE} trees per hectare, {TREE_HEIGHT_M[0]:.0f} to {TREE_HEIGHT_M[1]:.0f} m high and "
-        f"{2 * TREE_RADIUS_M[0]:.0f} to {2 * TREE_RADIUS_M[1]:.0f} m wide, and {BUILDINGS_PER_HECTARE} "
-        f"{BUILDING_SIDES_M[0]:.0f} x {BUILDING_SIDES_M[1]:.0f} m buildings per hectare, left standing in the data."
+        f"{2 * TREE_RADIUS_M[0]:.0f} to {2 * TREE_RADIUS_M[1]:.0f} m wide, and buildings of {BUILDING_SIDES_M[0]:.0f} "
+        f"x {BUILDING_SIDES_M[1]:.0f} m, {BUILDINGS_PER_HECTARE} per hectare, left standing in the data."
     ),
     "all": "Noise, spikes and gaps together.",
 }

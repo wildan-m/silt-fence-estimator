@@ -23,7 +23,7 @@ DRAWS = 3
 SITES = {site.key: site for site in tuning_control_sites()}
 TRIED: tuple[tuple[str, tuple[object, ...]], ...] = (
     ("reaches_m", ((5.0,), (10.0,), (5.0, 7.0, 10.0), (5.0, 7.0, 10.0, 14.0, 20.0))),
-    ("reaches_agree_within", (1.5, 3.0)),
+    ("reaches_agree_within", (1.5, 2.0, 4.0)),
     ("fold_beyond", (2.0, 4.0, 1000.0)),
     ("fold_least", (0.0, 0.02, 0.05)),
     ("least_roughness_m", (0.01, 0.03)),
@@ -32,7 +32,7 @@ TRIED: tuple[tuple[str, tuple[object, ...]], ...] = (
     ("change_costs", (4.0, 12.0)),
     ("doubt_change_costs", (3.0, 6.0)),
     ("doubt_costs", (0.0, 0.2, 0.3)),
-    ("doubt_spares", (0.4, 0.8)),
+    ("doubt_spares", (0.3, 0.7)),
     ("flat_costs", (0.5, 2.0)),
     ("object_width_m", (9.0, 21.0)),
     ("object_side_slope", (0.35, 0.7)),

@@ -37,6 +37,7 @@ def main(arguments: Sequence[str] | None = None) -> int:
     page, figures = render(report), json.dumps(report.as_json(), indent=1) + "\n"
     print(summary(report))
     if not options.check:
+        PAGE.parent.mkdir(exist_ok=True)
         PAGE.write_text(page, encoding="ascii")
         FIGURES.write_text(figures, encoding="ascii")
         print(f"\nWrote {PAGE} and {FIGURES}")

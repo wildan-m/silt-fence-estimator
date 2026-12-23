@@ -4,7 +4,7 @@ import math
 import os
 from collections.abc import Sequence
 from concurrent.futures import ProcessPoolExecutor
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 
 import numpy as np
 from pyproj import Proj
@@ -12,7 +12,7 @@ from pyproj import Proj
 from silt_fence_estimator.accuracy.compare import Score, measure_control, outline_of, score_control
 from silt_fence_estimator.accuracy.control import ControlSite, reported_control_sites
 from silt_fence_estimator.accuracy.disturb import CONDITIONS
-from silt_fence_estimator.accuracy.notes import NOTES
+from silt_fence_estimator.accuracy.notes import NOTES, ONLY_UNDECIDED
 from silt_fence_estimator.accuracy.real import REPORTED, ground_index
 from silt_fence_estimator.accuracy.second import second_opinion
 from silt_fence_estimator.method.boundary import check
@@ -267,7 +267,7 @@ def _control_row(key: str, condition: str, scores: list[Score]) -> ControlRow:
     def mean(field: str) -> int:
         return _ft(math.fsum(getattr(score, field) for score in scores) / len(scores))
 
-    return ControlRow(
+    row = ControlRow(
         key=key,
         name=_control_site(key).name,
         known_ft=mean("known_m"),
@@ -278,6 +278,8 @@ def _control_row(key: str, condition: str, scores: list[Score]) -> ControlRow:
         outline_ft=mean("perimeter_m"),
         note=NOTES.get(f"{condition}/{key}", ""),
     )
+    only_undecided = row.difference_ft < 0 and row.missed_ft + row.extra_ft <= 0.02 * row.known_ft
+    return replace(row, note=ONLY_UNDECIDED) if only_undecided and not row.note else row
 
 
 def _confidence_rows(votes: Votes) -> list[ConfidenceRow]:
