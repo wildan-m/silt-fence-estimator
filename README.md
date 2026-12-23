@@ -6,6 +6,15 @@ or uploads the boundary. The tool reads the ground from public USGS elevation da
 downhill side and measures each one in feet. The estimator corrects the runs on the map and sends a quote priced by
 the foot.
 
+## Walkthrough
+
+![The desk of Toeline Erosion Control: a site is outlined on its own ground, measured, corrected, priced and quoted](docs/silt-fence-estimator-walkthrough.gif)
+
+Thirteen steps: signing in, the list of sites, a new site from coordinates, its outline, the measured runs, a quote
+held back by two undecided stretches, the decisions, the price, the issued quote, the customer's page, the record of
+changes, the price list and the accuracy report. Every person, customer and record in the recording is fictional test
+data. The ground is public USGS elevation.
+
 ## What it does
 
 - **Measures.** Every meter of the outline is compared with the ground on both sides of the line. Each run has a
