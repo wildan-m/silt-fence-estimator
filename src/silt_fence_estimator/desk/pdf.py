@@ -16,7 +16,7 @@ from reportlab.platypus import BaseDocTemplate, Flowable, Frame, KeepTogether, P
 
 from silt_fence_estimator.desk import business
 from silt_fence_estimator.desk.drawing import FAINT, INK, MUTED, ORANGE, Drawing, draw_plan, to_canvas
-from silt_fence_estimator.desk.pricing import dollars
+from silt_fence_estimator.desk.pricing import SQFT_PER_ACRE, dollars
 
 if TYPE_CHECKING:
     from silt_fence_estimator.desk.quotes import Snapshot
@@ -30,15 +30,23 @@ LABEL, LABEL_BOLD, BODY, BODY_BOLD = "Label", "LabelBold", "Body", "BodyBold"
 
 
 @cache
-def _fonts() -> bool:
-    for name, file in (
-        (LABEL, "BarlowCondensed-500.ttf"),
-        (LABEL_BOLD, "BarlowCondensed-600.ttf"),
-        (BODY, "BarlowSemiCondensed-400.ttf"),
-        (BODY_BOLD, "BarlowSemiCondensed-600.ttf"),
-    ):
-        pdfmetrics.registerFont(TTFont(name, io.BytesIO((FONTS / file).read_bytes())))
-    return True
+def _fonts() -> dict[str, TTFont]:
+    files = {
+        LABEL: "BarlowCondensed-500.ttf",
+        LABEL_BOLD: "BarlowCondensed-600.ttf",
+        BODY: "BarlowSemiCondensed-400.ttf",  # the only one that prints typed words, and so the only full one
+        BODY_BOLD: "BarlowSemiCondensed-600.ttf",
+    }
+    fonts = {name: TTFont(name, io.BytesIO((FONTS / file).read_bytes())) for name, file in files.items()}
+    for font in fonts.values():
+        pdfmetrics.registerFont(font)
+    return fonts
+
+
+def cannot_print(words: str) -> str | None:
+    """The first character that is not in the font for typed words. The PDF would leave it out without a sign."""
+    known = _fonts()[BODY].face.charToGlyph
+    return next((one for one in words if one != "\n" and ord(one) not in known), None)
 
 
 class _Plan(Flowable):
@@ -166,11 +174,17 @@ def _price_table(snapshot: Snapshot) -> Table:
     return table
 
 
+def in_acres(sqft: int) -> str:
+    """Two places, and never 0.00 for a little that is there."""
+    size = f"{sqft / SQFT_PER_ACRE:.2f}"
+    return "under 0.01" if sqft and size == "0.00" else size
+
+
 def _run_table(snapshot: Snapshot) -> Table:
     rows = [["Run", "From", "To", "Feet", "Fence", "Drains, acres"]]
     for run in snapshot.runs:
         where = "" if run.ring == 0 else f" (hole {run.ring})"
-        rows.append([run.label, run.start, run.end, f"{run.feet:,}", run.fence_name + where, f"{run.drains_acres:.2f}"])
+        rows.append([run.label, run.start, run.end, f"{run.feet:,}", run.fence_name + where, in_acres(run.drains_sqft)])
     shares = (0.08, 0.13, 0.13, 0.12, 0.38, 0.16)
     table = Table(rows, colWidths=[INSIDE * share for share in shares], repeatRows=1)
     table.setStyle(

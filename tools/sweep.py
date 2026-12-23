@@ -3,7 +3,7 @@
     uv run python tools/sweep.py            print the table
     uv run python tools/sweep.py --write    print it and put it in docs/tuning.md
 
-Takes a few minutes. The table is the reason for most values in method/rules.py, so it is kept with them.
+Takes about a quarter of an hour. The table is the reason for most values in method/rules.py, so it is kept with them.
 """
 
 import os

@@ -1,8 +1,16 @@
 """The plan as the server sees it: whole rings, totals that add up, and changes it works out by itself."""
 
+import json
+from pathlib import Path
+from typing import Any
+
 import pytest
 
 from silt_fence_estimator.desk.plan import Change, Decision, PlanError, Stretch, changes, checked, station, totals
+from silt_fence_estimator.desk.result import Drainage, drains_to
+
+# The browser works out the same figure while a run is dragged, and web/src/desk/plan.test.ts reads the same cases.
+DRAINS = json.loads((Path(__file__).parent / "drains.json").read_text())
 
 
 def cut(length: float, *pieces: tuple[float, float, Decision], ring: int = 0) -> list[Stretch]:
@@ -87,3 +95,9 @@ def test_splitting_and_joining_are_told_from_deciding() -> None:
 
 def test_nothing_done_is_no_change() -> None:
     assert changes(PLAN, PLAN, [400]) == []
+
+
+@pytest.mark.parametrize("case", DRAINS, ids=lambda case: case["case"])
+def test_what_drains_to_a_run(case: dict[str, Any]) -> None:
+    run = Stretch(ring=0, from_ft=case["from_ft"], to_ft=case["to_ft"], decision="fence", fence_type="standard")
+    assert drains_to(run, [Drainage(step_ft=case["step_ft"], sqft=case["sqft"])]) == case["drains"]

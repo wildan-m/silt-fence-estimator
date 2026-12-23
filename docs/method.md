@@ -41,7 +41,8 @@ Fixed before any measuring, and the same for the control sites, the second metho
    below zero it does not, near zero either could be true.
 8. **Runs.** Stations flip where the ground is close to the rule, so they are joined, by the rule below.
 9. **Gathering places.** Water is sent over the whole raster, cell by cell, to find how much of the site drains to
-   each run and where a lot of it crosses in a few feet.
+   each run and where a lot of it crosses in a few feet. For a run that is the most that leaves over any part of it:
+   a stream that swings across the line counts once, and water that comes in at one end takes nothing off the other.
 
 ## The joining rule
 

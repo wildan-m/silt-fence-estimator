@@ -1,0 +1,10 @@
+[
+  { "case": "steps are added up", "step_ft": 10, "sqft": [100, 200, 300, 400], "from_ft": 0, "to_ft": 40, "drains": 1000 },
+  { "case": "a cut step counts with its share", "step_ft": 10, "sqft": [100, 200, 300, 400], "from_ft": 5, "to_ft": 20, "drains": 250 },
+  { "case": "a run goes on past the first corner", "step_ft": 10, "sqft": [100, 200, 300, 400], "from_ft": 30, "to_ft": 50, "drains": 500 },
+  { "case": "water that only comes in is nothing", "step_ft": 10, "sqft": [-50, 0, 0, 0], "from_ft": 0, "to_ft": 10, "drains": 0 },
+  { "case": "water that comes in further along takes nothing off", "step_ft": 10, "sqft": [300, 600, -2000, 0], "from_ft": 0, "to_ft": 40, "drains": 900 },
+  { "case": "neither does water that came in before", "step_ft": 10, "sqft": [-2000, 300, 600, 0], "from_ft": 0, "to_ft": 40, "drains": 900 },
+  { "case": "a stream that swings across the line is counted once", "step_ft": 10, "sqft": [5000, -5000, 5000, -5000], "from_ft": 0, "to_ft": 40, "drains": 5000 },
+  { "case": "a little that comes back is taken off the rest", "step_ft": 10, "sqft": [900, -100, 700, 0], "from_ft": 0, "to_ft": 40, "drains": 1500 }
+]

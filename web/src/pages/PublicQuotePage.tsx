@@ -3,7 +3,7 @@
 import { useParams } from 'react-router';
 
 import { api } from '../desk/api';
-import { count, dollars, longDate } from '../desk/format';
+import { acres, count, dollars, longDate } from '../desk/format';
 import type { PublicQuote } from '../desk/types';
 import { useLoad } from '../desk/useLoad';
 import { Cover, Fault, Mark, Notice, Waiting } from '../parts/parts';
@@ -131,7 +131,7 @@ function Sheet({ quote, token }: { quote: PublicQuote; token: string }) {
                   </td>
                   <td className="number">{count(run.feet)}</td>
                   <td>{run.fence_name}</td>
-                  <td className="number">{run.drains_acres.toFixed(2)} acres</td>
+                  <td className="number">{acres(run.drains_sqft)}</td>
                 </tr>
               ))}
             </tbody>

@@ -46,6 +46,9 @@ and the seeded sites. `index.json` beside them lists for each one the grid, the 
 day it was fetched, the credit line and the license. `tools/fetch_ground.py` fetches them again. The outlines drawn on
 them are fictional and follow no property line.
 
-Fonts: Barlow Condensed and Barlow Semi Condensed, SIL Open Font License 1.1. The PDF uses the
-files in `src/silt_fence_estimator/data/fonts/`, with the license text beside them. The screens take the same two
-families from the Fontsource packages, and the desk serves them itself.
+Fonts: Barlow Condensed and Barlow Semi Condensed 1.408, SIL Open Font License 1.1. The PDF uses the files in
+`src/silt_fence_estimator/data/fonts/`, with the license text beside them. In all four the fixed-width figures of the
+font stand in for the default ones, so that columns of feet and dollars line up. Names and notes are printed in Barlow
+Semi Condensed Regular, which is here in full, 526 characters. The other three print the desk's own words and are cut
+to Latin. The desk refuses a name with a character that the PDF cannot print, and says which one it is. The screens
+take the same two families from the Fontsource packages, and the desk serves them itself.

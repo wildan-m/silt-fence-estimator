@@ -339,7 +339,7 @@ function Progress({ job }: { job: Job }) {
       <p className="hint">
         {job.kind === 'measure'
           ? 'The slope is read about every 3 feet along the outline, on both sides of the line.'
-          : 'The elevation service of the US Geological Survey takes 5 to 30 seconds for a place it has not been asked for before.'}
+          : 'The elevation service of the US Geological Survey takes 5 to 60 seconds for a place it has not been asked for before.'}
       </p>
     </div>
   );

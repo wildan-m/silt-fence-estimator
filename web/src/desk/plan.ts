@@ -279,23 +279,25 @@ export const sayDecision = (decision: string): string =>
 
 // ---- the drainage rule
 
-/** Square feet of the site that drain across a piece. The same sum as in the server's result.py. */
+/** Square feet of the site that drain to a piece: the most that leaves over any part of it, as in result.py. */
 export function drainsTo(piece: Stretch, drains: Drainage[]): number {
   const ring = drains[piece.ring];
   if (!ring) return 0;
   const steps = ring.sqft.length;
   const first = piece.from_ft / ring.step_ft;
   const last = piece.to_ft / ring.step_ft;
-  let total = 0;
+  let most = 0;
+  let soFar = 0;
   for (
     let step = Math.floor(first);
     step < Math.min(Math.ceil(last), Math.floor(first) + steps + 1);
     step++
   ) {
     const share = Math.min(last, step + 1) - Math.max(first, step);
-    if (share > 0) total += share * (ring.sqft[step % steps] ?? 0);
+    if (share > 0) soFar = Math.max(0, soFar + share * (ring.sqft[step % steps] ?? 0));
+    most = Math.max(most, soFar);
   }
-  return Math.max(0, Math.round(total));
+  return Math.round(most);
 }
 
 /** The largest area the design rule lets drain to a run of this length and type. */

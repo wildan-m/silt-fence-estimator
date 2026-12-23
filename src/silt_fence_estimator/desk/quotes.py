@@ -8,7 +8,7 @@ import secrets
 import sqlite3
 from collections.abc import Sequence
 from datetime import date, datetime, timedelta
-from typing import Any
+from typing import Annotated, Any
 from zoneinfo import ZoneInfo
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -17,10 +17,11 @@ from silt_fence_estimator.desk import business
 from silt_fence_estimator.desk.drawing import draw_plan, to_svg
 from silt_fence_estimator.desk.pdf import quote_pdf
 from silt_fence_estimator.desk.plan import FenceType, Stretch, station
-from silt_fence_estimator.desk.pricing import FENCE_NAMES, SQFT_PER_ACRE, Extras, Price, PriceBook, price
+from silt_fence_estimator.desk.pricing import FENCE_NAMES, Extras, Price, PriceBook, price
 from silt_fence_estimator.desk.result import Gather, Result, Ring, drains_to
 from silt_fence_estimator.desk.sites import Conflict, NotFound, latest_plan, measurement_of, site_row
 from silt_fence_estimator.desk.store import Store, new_id, now, stamp
+from silt_fence_estimator.desk.words import ONE_LINE, PRINTABLE, SOME_LINES
 from silt_fence_estimator.sources.usgs import CITATION
 
 LINK_BYTES = 32
@@ -33,8 +34,8 @@ class QuoteRequest(BaseModel):
     plan_id: int
     edition: int
     expected_cents: int
-    customer: str = Field(min_length=1, max_length=120)
-    note: str = Field(default="", max_length=600)
+    customer: Annotated[str, Field(min_length=1, max_length=120), ONE_LINE, PRINTABLE]
+    note: Annotated[str, Field(max_length=600), SOME_LINES, PRINTABLE] = ""
     valid_days: int = Field(default=30, ge=1, le=180)
     extras: Extras = Extras()
 
@@ -47,7 +48,7 @@ class QuotedRun(BaseModel):
     feet: int
     fence_type: FenceType
     fence_name: str
-    drains_acres: float
+    drains_sqft: int
 
 
 class Snapshot(BaseModel):
@@ -149,7 +150,7 @@ def numbered_runs(stretches: Sequence[Stretch], result: Result) -> list[QuotedRu
             feet=run.listed_ft,
             fence_type=run.fence_type,
             fence_name=FENCE_NAMES[run.fence_type],
-            drains_acres=round(drains_to(run, result.drains) / SQFT_PER_ACRE, 2),
+            drains_sqft=drains_to(run, result.drains),
         )
         for number, run in enumerate(runs, start=1)
     ]

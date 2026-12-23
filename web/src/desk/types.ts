@@ -244,7 +244,7 @@ export interface QuotedRun {
   feet: number;
   fence_type: FenceType;
   fence_name: string;
-  drains_acres: number;
+  drains_sqft: number;
 }
 
 export interface PublicQuote {

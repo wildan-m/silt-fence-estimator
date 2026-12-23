@@ -63,6 +63,7 @@ from silt_fence_estimator.desk.sites import (
     state_of,
 )
 from silt_fence_estimator.desk.store import Store, now, stamp
+from silt_fence_estimator.desk.words import ONE_LINE, PRINTABLE
 from silt_fence_estimator.method.boundary import LARGEST_FILE_BYTES, BoundaryError, read_boundary
 from silt_fence_estimator.sources import CensusGeocoder, DiskCache, SourceError, UsgsElevation
 from silt_fence_estimator.sources.http import USER_AGENT
@@ -114,18 +115,18 @@ class Body(BaseModel):
 
 class SignIn(Body):
     password: str = Field(min_length=1, max_length=200)
-    person: str = Field(min_length=1, max_length=60)
+    person: Annotated[str, Field(min_length=1, max_length=60), ONE_LINE]
 
 
 class NewSite(Body):
-    name: str = Field(min_length=1, max_length=80)
-    place: str = Field(default="", max_length=120)
+    name: Annotated[str, Field(min_length=1, max_length=80), ONE_LINE, PRINTABLE]
+    place: Annotated[str, Field(max_length=120), ONE_LINE, PRINTABLE] = ""
     lon: float = Field(ge=COVERAGE[0], le=COVERAGE[2], allow_inf_nan=False)
     lat: float = Field(ge=COVERAGE[1], le=COVERAGE[3], allow_inf_nan=False)
 
 
 class Where(Body):
-    text: str = Field(min_length=1, max_length=200)
+    text: Annotated[str, Field(min_length=1, max_length=200), ONE_LINE]
 
 
 class GroundWanted(Body):
@@ -447,7 +448,9 @@ def get_ground(site_id: SiteId, body: GroundWanted, person: Person, desk: DeskHe
 
 
 @office.put("/sites/{site_id}/boundary")
-async def put_boundary(site_id: SiteId, request: Request, desk: DeskHere, came_from: str = "drawn") -> dict[str, float]:
+async def put_boundary(
+    site_id: SiteId, request: Request, desk: DeskHere, came_from: Annotated[str, ONE_LINE] = "drawn"
+) -> dict[str, float]:
     """The body is the file itself, GeoJSON or KML, or the outline drawn on the map as GeoJSON."""
     content = await request.body()
     boundary = await run_in_threadpool(read_boundary, content)
@@ -594,6 +597,8 @@ def _in_words(field: str, fault: dict[str, Any]) -> str:
             return f"{name} has to be at least {limits['ge']:,}."
         case "less_than_equal":
             return f"{name} can be {limits['le']:,} at most."
+        case "not_printable":
+            return f"{name} has a character that the PDF cannot print: {limits['one']}"
         case _:
             return f"{name} cannot be read: {fault['msg'].lower()}."
 
@@ -709,8 +714,9 @@ def _add_pages(app: FastAPI, web: Path) -> None:
     def page(path: str) -> Response:
         if path == "api" or path.startswith("api/"):
             raise NotFound("There is nothing at this address.")
-        file = (web / path).resolve()
-        if path and file.is_relative_to(web.resolve()) and file.is_file():
+        file = web / path
+        # In this order: to an impossible name is_file says no, and resolve raises.
+        if path and file.is_file() and file.resolve().is_relative_to(web.resolve()):
             lasting = path.startswith("assets/")
             age = "public, max-age=31536000, immutable" if lasting else "no-cache"
             return FileResponse(file, headers={"Cache-Control": age})

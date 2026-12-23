@@ -171,6 +171,19 @@ def test_an_address_or_method_that_does_not_exist_is_refused_like_everything_els
         assert set(refused.json()) >= {"code", "message"}
 
 
+def test_an_address_that_is_no_file_of_the_front_end_gets_the_one_page(tmp_path: Path) -> None:
+    web = tmp_path / "web"
+    (web / "assets").mkdir(parents=True)
+    (web / "index.html").write_text("the one page")
+    (web / "assets" / "app.js").write_text("a script")
+    (tmp_path / "beside.txt").write_text("not for the public")
+    client = TestClient(create_app(Settings(data_dir=tmp_path, office_password=PASSWORD), web=web))
+    assert client.get("/assets/app.js").text == "a script"
+    for odd in ("/", "/sites/3", "/%00", "/assets/%00.js", "/..%2fbeside.txt", "/assets", f"/{'a' * 5_000}"):
+        answer = client.get(odd)
+        assert (answer.status_code, answer.text) == (200, "the one page"), odd
+
+
 def test_a_browser_that_leaves_while_a_page_is_on_its_way_is_not_a_server_error(tmp_path: Path) -> None:
     (tmp_path / "index.html").write_text("<!doctype html>")
     app = create_app(Settings(data_dir=tmp_path, office_password=PASSWORD), web=tmp_path)

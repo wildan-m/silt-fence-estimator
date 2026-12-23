@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import DRAINS from '../../../tests/drains.json';
 import { parseStation, station } from './format';
 import { begin, redo, step, undo } from './history';
 import {
@@ -271,18 +272,9 @@ describe('places', () => {
   });
 });
 
-describe('what drains to a run', () => {
-  const drains = [{ step_ft: 10, sqft: [100, 200, 300, 400] }];
-
-  it('is the sum of its steps, with a share of the ones it cuts', () => {
-    expect(drainsTo(stretch(0, 5, 20, 'fence'), drains)).toBe(250);
-    expect(drainsTo(stretch(0, 30, 50, 'fence'), drains)).toBe(500);
-    expect(drainsTo(stretch(0, 0, 40, 'fence'), drains)).toBe(1000);
-  });
-
-  it('is never less than nothing', () => {
-    expect(drainsTo(stretch(0, 0, 10, 'fence'), [{ step_ft: 10, sqft: [-50, 0] }])).toBe(0);
-  });
+// The server works out the same figure for a quote, and tests/test_plan.py reads the same cases.
+it.each(DRAINS)('what drains to a run: $case', ({ step_ft, sqft, from_ft, to_ft, drains }) => {
+  expect(drainsTo(stretch(0, from_ft, to_ft, 'fence'), [{ step_ft, sqft }])).toBe(drains);
 });
 
 it('leaves the numbers of pieces out of what is saved', () => {

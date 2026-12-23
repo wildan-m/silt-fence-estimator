@@ -9,9 +9,10 @@ const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD
 export const wholeFeet = (feet: number): number => Math.floor(feet + 0.5);
 export const count = (value: number): string => whole.format(value);
 export const dollars = (cents: number): string => money.format(cents / 100);
-/** 0.25 acre, 1.02 acres. */
+/** 0.25 acre, 1.02 acres, and never 0.00 for a little that is there. */
 export function acres(sqft: number): string {
   const size = (sqft / 43_560).toFixed(2);
+  if (sqft > 0 && size === '0.00') return 'under 0.01 acre';
   return `${size} ${Number(size) > 1 ? 'acres' : 'acre'}`;
 }
 /** Keeps a unit on the line of its number. */

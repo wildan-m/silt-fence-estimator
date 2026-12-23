@@ -1,6 +1,15 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { dateAndTime, longDate, parseCents, parseStation, parseWhole, shortDate, station } from './format';
+import {
+  acres,
+  dateAndTime,
+  longDate,
+  parseCents,
+  parseStation,
+  parseWhole,
+  shortDate,
+  station,
+} from './format';
 
 describe('dates', () => {
   it('shows a moment in the time of the office, wherever the browser is', () => {
@@ -32,6 +41,16 @@ describe('stations', () => {
   it.each(['', '3+2', '-5', 'ten', '3+250', '1e3'])('refuses "%s"', (typed) =>
     expect(parseStation(typed)).toBeNull(),
   );
+});
+
+it('writes an area in acres, and a little of it not as none', () => {
+  expect([0, 217, 218, 10_890, 196_020].map(acres)).toEqual([
+    '0.00 acre',
+    'under 0.01 acre',
+    '0.01 acre',
+    '0.25 acre',
+    '4.50 acres',
+  ]);
 });
 
 describe('money and counts as they are typed', () => {

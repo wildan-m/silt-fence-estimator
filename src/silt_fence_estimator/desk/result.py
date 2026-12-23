@@ -170,12 +170,17 @@ def _drainage(measurement: Measurement, drained: Array, number: int, ring: Ring)
 
 
 def drains_to(stretch: Stretch, drains: list[Drainage]) -> int:
-    """Square feet of the site that drain across a stretch. What comes back in is taken off, never below zero."""
+    """Square feet of the site that drain to a stretch: the most that leaves over any part of it.
+
+    A stream that swings across the line leaves, comes back and leaves again, and is counted once. But a slope that
+    drains to the first half of a fence is not canceled by water that comes in over the second.
+    """
     ring = drains[stretch.ring]
-    count, total = len(ring.sqft), 0.0
+    count, most, so_far = len(ring.sqft), 0.0, 0.0
     first, last = stretch.from_ft / ring.step_ft, stretch.to_ft / ring.step_ft
     for step in range(int(first), min(int(np.ceil(last)), int(first) + count + 1)):
         share = min(last, step + 1) - max(first, step)
         if share > 0:
-            total += share * ring.sqft[step % count]
-    return max(0, round(total))
+            so_far = max(0.0, so_far + share * ring.sqft[step % count])
+            most = max(most, so_far)
+    return round(most)

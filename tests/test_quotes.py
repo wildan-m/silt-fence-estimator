@@ -13,6 +13,7 @@ from fastapi.testclient import TestClient
 from pypdf import PdfReader
 
 from conftest import Desk
+from silt_fence_estimator.desk.pdf import in_acres
 from silt_fence_estimator.desk.quotes import today
 from silt_fence_estimator.desk.store import Store
 from silt_fence_estimator.sources.usgs import CITATION
@@ -205,6 +206,11 @@ def test_the_pdf_says_what_the_page_says(desk: Desk) -> None:
     assert CITATION in page["ground"]
     for run in page["runs"]:
         assert f"{run['feet']:,}" in words
+
+
+def test_a_little_water_is_not_written_as_none() -> None:
+    written = [in_acres(sqft) for sqft in (0, 1, 217, 218, 10_890, 196_020)]
+    assert written == ["0.00", "under 0.01", "under 0.01", "0.01", "0.25", "4.50"]
 
 
 def test_the_drawing_is_sound_and_flags_every_run(desk: Desk) -> None:
