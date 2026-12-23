@@ -16,6 +16,8 @@ The sites on this page were committed before any threshold was chosen, and no th
 
 On the 10 sites on real ground there is no right answer, only a second opinion. It found 10,350 ft, the tool measured 9,011 ft, and 8,433 ft are the same feet.
 
+Moving an outline on real ground 5 ft to one side changes its total by 2.1 % or less in half of 80 cases, and by 17.0 % at most.
+
 Wrong feet count both ways: fence where water does not leave, and no fence where it does. A total can look right while the run is in the wrong place, so the two are never set off against each other.
 
 ## Control sites
@@ -147,6 +149,27 @@ It is a second opinion, not the truth. It has no word for doubt, so it always an
 | Interstate frontage, Greene County, Georgia | 2018-2019 | 1,650 | 1,574 | -76 | -4.6 % | 128 | 1,515 | 57 % | Close in feet, not in water. The ditch beside the interstate leaves near the west corner in a strip narrower than the shortest run, with a large share of the runoff. The desk marks it as a place where water gathers. Undecided: 75 ft ground contradicts itself, 52 ft too flat. |
 
 Same feet are the feet that both methods call fence. Runoff is the share of the water falling on the site that the second method sends across the line inside a measured run; the rest crosses in undecided stretches or where no fence was called for.
+
+## When the line is drawn 5 ft off
+
+No line on a map is exact to the foot, and USGS heights and map coordinates lie three to seven feet apart to begin with (see Position in [method.md](method.md)). So each outline on real ground is measured 8 more times, moved as a whole by 5 ft (1.5 m), once to every side.
+
+| Site | As drawn ft | Least ft | Most ft | Largest change | Undecided ft, least to most | Turned round ft |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| River bluff, Greene County, Georgia | 687 | 673 | 719 | +4.7 % | 0 to 36 | 22 |
+| Upper Coastal Plain, Sumter County, South Carolina | 1,188 | 1,057 | 1,289 | -11.0 % | 338 to 443 | 114 |
+| Flatwoods, Ware County, Georgia | 558 | 499 | 653 | +17.0 % | 610 to 810 | 80 |
+| Mountain slope, Burke County, North Carolina | 393 | 384 | 449 | +14.2 % | 0 to 0 | 42 |
+| Cumberland Plateau, Marion County, Tennessee | 1,552 | 1,535 | 1,680 | +8.2 % | 0 to 154 | 56 |
+| Sandhills, Chesterfield County, South Carolina | 718 | 655 | 748 | -8.8 % | 46 to 138 | 24 |
+| Road corridor, Clay County, Alabama | 1,211 | 1,207 | 1,237 | +2.1 % | 0 to 0 | 21 |
+| Pine uplands, Santa Rosa County, Florida | 630 | 604 | 715 | +13.5 % | 164 to 358 | 17 |
+| Reservoir shore, Lincoln County, Georgia | 500 | 490 | 556 | +11.2 % | 347 to 400 | 5 |
+| Interstate frontage, Greene County, Georgia | 1,574 | 1,558 | 1,637 | +4.0 % | 79 to 161 | 70 |
+
+Turned round are feet that are fence for one position of the line and no fence for the other, on average over the moves. Feet that become undecided, or stop being so, are not in it: the estimator is asked about those.
+
+Moving an outline on real ground 5 ft to one side changes its total by 2.1 % or less in half of 80 cases, and by 17.0 % at most.
 
 ## How good the second method is
 

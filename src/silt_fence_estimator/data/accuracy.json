@@ -944,6 +944,283 @@
    "percent": -4.6
   }
  ],
+ "moved_by_ft": 5,
+ "moved_changes": [
+  2.1,
+  17.0
+ ],
+ "moved": [
+  {
+   "key": "ga-oconee",
+   "name": "River bluff, Greene County, Georgia",
+   "drawn_ft": 687,
+   "moved_ft": [
+    690,
+    673,
+    693,
+    677,
+    719,
+    713,
+    706,
+    703
+   ],
+   "undecided_ft": [
+    26,
+    0,
+    0,
+    23,
+    0,
+    16,
+    36,
+    0
+   ],
+   "turned_ft": 22,
+   "largest_percent": 4.7
+  },
+  {
+   "key": "sc-wateree",
+   "name": "Upper Coastal Plain, Sumter County, South Carolina",
+   "drawn_ft": 1188,
+   "moved_ft": [
+    1106,
+    1178,
+    1211,
+    1289,
+    1263,
+    1171,
+    1119,
+    1057
+   ],
+   "undecided_ft": [
+    423,
+    348,
+    391,
+    338,
+    345,
+    443,
+    410,
+    427
+   ],
+   "turned_ft": 114,
+   "largest_percent": -11.0
+  },
+  {
+   "key": "ga-satilla",
+   "name": "Flatwoods, Ware County, Georgia",
+   "drawn_ft": 558,
+   "moved_ft": [
+    499,
+    653,
+    646,
+    614,
+    564,
+    577,
+    528,
+    515
+   ],
+   "undecided_ft": [
+    692,
+    676,
+    810,
+    804,
+    787,
+    696,
+    758,
+    610
+   ],
+   "turned_ft": 80,
+   "largest_percent": 17.0
+  },
+  {
+   "key": "nc-south-mountains",
+   "name": "Mountain slope, Burke County, North Carolina",
+   "drawn_ft": 393,
+   "moved_ft": [
+    410,
+    390,
+    384,
+    436,
+    443,
+    449,
+    449,
+    403
+   ],
+   "undecided_ft": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "turned_ft": 42,
+   "largest_percent": 14.2
+  },
+  {
+   "key": "tn-plateau",
+   "name": "Cumberland Plateau, Marion County, Tennessee",
+   "drawn_ft": 1552,
+   "moved_ft": [
+    1624,
+    1578,
+    1680,
+    1539,
+    1539,
+    1535,
+    1549,
+    1601
+   ],
+   "undecided_ft": [
+    0,
+    154,
+    33,
+    128,
+    0,
+    0,
+    0,
+    26
+   ],
+   "turned_ft": 56,
+   "largest_percent": 8.2
+  },
+  {
+   "key": "sc-sandhills",
+   "name": "Sandhills, Chesterfield County, South Carolina",
+   "drawn_ft": 718,
+   "moved_ft": [
+    688,
+    655,
+    678,
+    708,
+    731,
+    748,
+    728,
+    712
+   ],
+   "undecided_ft": [
+    70,
+    86,
+    52,
+    46,
+    49,
+    82,
+    138,
+    98
+   ],
+   "turned_ft": 24,
+   "largest_percent": -8.8
+  },
+  {
+   "key": "al-talladega",
+   "name": "Road corridor, Clay County, Alabama",
+   "drawn_ft": 1211,
+   "moved_ft": [
+    1207,
+    1227,
+    1234,
+    1237,
+    1217,
+    1214,
+    1211,
+    1207
+   ],
+   "undecided_ft": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "turned_ft": 21,
+   "largest_percent": 2.1
+  },
+  {
+   "key": "fl-blackwater",
+   "name": "Pine uplands, Santa Rosa County, Florida",
+   "drawn_ft": 630,
+   "moved_ft": [
+    679,
+    623,
+    604,
+    623,
+    633,
+    669,
+    715,
+    715
+   ],
+   "undecided_ft": [
+    200,
+    246,
+    358,
+    345,
+    318,
+    309,
+    259,
+    164
+   ],
+   "turned_ft": 17,
+   "largest_percent": 13.5
+  },
+  {
+   "key": "ga-reservoir",
+   "name": "Reservoir shore, Lincoln County, Georgia",
+   "drawn_ft": 500,
+   "moved_ft": [
+    506,
+    542,
+    556,
+    516,
+    506,
+    500,
+    490,
+    493
+   ],
+   "undecided_ft": [
+    397,
+    380,
+    374,
+    400,
+    357,
+    347,
+    364,
+    354
+   ],
+   "turned_ft": 5,
+   "largest_percent": 11.2
+  },
+  {
+   "key": "ga-interstate",
+   "name": "Interstate frontage, Greene County, Georgia",
+   "drawn_ft": 1574,
+   "moved_ft": [
+    1637,
+    1594,
+    1597,
+    1564,
+    1561,
+    1568,
+    1558,
+    1574
+   ],
+   "undecided_ft": [
+    92,
+    92,
+    79,
+    134,
+    138,
+    125,
+    161,
+    144
+   ],
+   "turned_ft": 70,
+   "largest_percent": 4.0
+  }
+ ],
  "second": [
   {
    "key": "plane-square",

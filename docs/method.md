@@ -78,9 +78,11 @@ blocks the quote until somebody decides it.
 
 ## Why each threshold has its value
 
-The first four are reasoned and were fixed first. The rest were chosen on the tuning set, one at a time;
-[tuning.md](tuning.md) has the table. The best values lie on a broad flat top: most can be moved by half without
-changing the wrong feet by more than half a percent.
+The first four are reasoned and were fixed first. The rest were chosen on the tuning set, one at a time, and
+[tuning.md](tuning.md) has the table. Of the 34 other values tried there, 28 change the wrong feet by half a
+percentage point or less, averaged over the five conditions, so the result does not hang on any one of them. A few do
+slightly better on that set. Nearly all of those leave more undecided in return, and a fifth reach of 20 m was left out
+because it flattens creeks: 0.7 against 0.5 percent wrong on clean ground.
 
 | Threshold | Value | Why |
 | --- | --- | --- |
@@ -95,7 +97,7 @@ changing the wrong feet by more than half a percent.
 | Roughness | as found on the site, at least 2 cm | Real ground is never smoother than its survey |
 | Sides read apart | beyond 3 errors and 3 % | Lower, and rolling ground is taken for creeks |
 | Ground needed on each side | half | Less leaves holes unmarked, more marks single trees |
-| Prices of the joining rule | see above | Cheaper changes break runs up, dearer ones swallow real ones |
+| Prices of the joining rule | see above | At 4 a change, runs break up. At 12, a real run under 26 ft disappears |
 
 ## How the figures were kept honest
 
@@ -104,8 +106,9 @@ changing the wrong feet by more than half a percent.
 - Thresholds were chosen on 13 other control sites and 6 other places on real ground.
 - After the thresholds were committed the reported sites were run once, and the figures in
   [accuracy.md](accuracy.md) are the ones that run gave. No threshold has changed since.
-- One thing was added after looking at the results: gathering places. Two sites on real ground have a gully that
-  carries much of the water and is narrower than any run. The marks say so. They change no run and no figure.
+- Two things were added after looking at the results. Gathering places, because two sites on real ground have a gully
+  that carries much of the water and is narrower than any run. And the table of moved outlines, because it was said
+  that the position of the line matters and not how much. Neither changes a run or a figure that was there before.
 
 ## Where the method fails
 
@@ -122,7 +125,7 @@ changing the wrong feet by more than half a percent.
   plan and on the quote.
 - **Position.** USGS elevation is on NAD 83 and outlines are on WGS 84. In the lower 48 states the two are one to
   two meters apart, no shift is applied, and the outline itself is rarely better. On a steep bank that is enough to
-  put the line on the wrong side of an edge.
+  put the line on the wrong side of an edge. [accuracy.md](accuracy.md) has what 5 ft to one side do to every total.
 - **Water from above the site** is not counted in the area that drains to a run.
 
 ## The design rule

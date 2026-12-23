@@ -57,11 +57,15 @@ def read_slopes(
 ) -> Reading:
     count = len(stations.x)
     batches = [np.arange(start, min(start + BATCH, count)) for start in range(0, count, BATCH)]
-    parts = []
-    for number, batch in enumerate(batches):
-        parts.append([_read_at(ground, stations, batch, reach) for reach in rules.reaches_m])
-        if progress:
-            progress((number + 1) / len(batches))
+    parts: list[list[_Reach]] = []
+    done, all_cells = 0.0, len(batches) * sum(reach**2 for reach in rules.reaches_m)
+    for batch in batches:
+        parts.append([])
+        for reach in rules.reaches_m:
+            if progress:
+                progress(done / all_cells)
+            parts[-1].append(_read_at(ground, stations, batch, reach))
+            done += reach**2
     reaches = [_Reach.joined([part[n] for part in parts]) for n in range(len(rules.reaches_m))]
 
     narrow = reaches[0]

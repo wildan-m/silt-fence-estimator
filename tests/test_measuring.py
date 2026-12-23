@@ -7,7 +7,13 @@ from dataclasses import replace
 import numpy as np
 import pytest
 
-from silt_fence_estimator.accuracy.compare import measure_control, outline_of, raster_of, score_control
+from silt_fence_estimator.accuracy.compare import (
+    measure_control,
+    outline_of,
+    raster_of,
+    score_control,
+    turned_round_m,
+)
 from silt_fence_estimator.accuracy.control import ControlSite, Stretch, rectangle, reported_control_sites, slope
 from silt_fence_estimator.method.boundary import check
 from silt_fence_estimator.method.decide import Way, Why
@@ -266,6 +272,29 @@ def test_an_even_slope_has_no_gathering_place() -> None:
     measurement, ground = measure_control(made)
     drained = drained_m2(outline_of(made), ground, measurement.stations)
     assert gathering_places(measurement.lines, measurement.stations, drained) == []
+
+
+def test_turned_round_feet_are_fence_in_one_answer_and_no_fence_in_the_other() -> None:
+    """The same outline on ground that falls to the bottom, and to the top: each 120 m side is fence once."""
+    down, up, level = (measure_control(site(ground))[0] for ground in (slope(4, 180), slope(4, 0), slope(0, 0)))
+    assert turned_round_m(down, up) == pytest.approx(240, abs=2)
+    assert turned_round_m(up, down) == turned_round_m(down, up)
+    assert turned_round_m(down, down) == 0
+    assert undecided_ft(level) == pytest.approx(feet(400), abs=TOLERANCE_FT)
+    assert turned_round_m(down, level) == 0  # undecided is not turned round, it is asked
+
+
+def test_progress_begins_at_once_and_never_goes_back() -> None:
+    made, told = site(TILT), list[tuple[str, float]]()
+    boundary, raster = outline_of(made), raster_of(made)
+    plane = SitePlane.over(boundary.rings)
+    ground = ground_from_heights(raster.heights, raster.epsg, raster.west, raster.north, 1.0, plane)
+    measure(boundary, ground, progress=lambda step, share: told.append((step, share)))
+    reading = [share for step, share in told if step == "reading"]
+    assert told[0] == ("reading", 0.0)
+    assert len(reading) >= len(RULES.reaches_m)
+    assert reading == sorted(set(reading))
+    assert told[len(reading) :] == [("joining", 0.0), ("joining", 1.0)]
 
 
 def test_run_positions_are_measured_from_the_first_corner() -> None:

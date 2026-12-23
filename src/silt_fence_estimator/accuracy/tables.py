@@ -2,6 +2,7 @@
 
 import math
 import os
+import statistics
 from collections.abc import Sequence
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import asdict, dataclass, replace
@@ -9,14 +10,14 @@ from dataclasses import asdict, dataclass, replace
 import numpy as np
 from pyproj import Proj
 
-from silt_fence_estimator.accuracy.compare import Score, measure_control, outline_of, score_control
+from silt_fence_estimator.accuracy.compare import Score, measure_control, outline_of, score_control, turned_round_m
 from silt_fence_estimator.accuracy.control import ControlSite, reported_control_sites
 from silt_fence_estimator.accuracy.disturb import CONDITIONS
 from silt_fence_estimator.accuracy.notes import NOTES, ONLY_UNDECIDED
-from silt_fence_estimator.accuracy.real import REPORTED, ground_index
+from silt_fence_estimator.accuracy.real import REPORTED, RealSite, ground_index
 from silt_fence_estimator.accuracy.second import second_opinion
-from silt_fence_estimator.method.boundary import check
-from silt_fence_estimator.method.ground import ground_from_geotiff
+from silt_fence_estimator.method.boundary import Boundary, check
+from silt_fence_estimator.method.ground import Ground, ground_from_geotiff
 from silt_fence_estimator.method.measure import Measurement, measure
 from silt_fence_estimator.method.plane import SitePlane, geodesic_m
 from silt_fence_estimator.method.runs import Decision, MeasuredStretch
@@ -26,6 +27,8 @@ from silt_fence_estimator.units import feet, whole_feet
 DRAWS = 3
 CONFIDENCE_BANDS = ((0.5, 0.7), (0.7, 0.9), (0.9, 0.97), (0.97, 1.0001))
 SECOND_SCORED_ON = ("clean", "noise")
+MOVED_M = 1.5  # halfway between the one and the two meters that USGS heights and map coordinates lie apart
+MOVES = 8
 
 
 @dataclass(frozen=True)
@@ -73,6 +76,27 @@ class RealRow:
 
 
 @dataclass(frozen=True)
+class MovedRow:
+    """One site on real ground, measured again with its whole outline a little to one side, once for every side."""
+
+    key: str
+    name: str
+    drawn_ft: int
+    moved_ft: tuple[int, ...]
+    undecided_ft: tuple[int, ...]
+    turned_ft: int  # fence for one position of the line and no fence for the other, mean of the moves
+
+    @property
+    def changes(self) -> list[float]:
+        """Percent of the total as drawn, one for every move."""
+        return [100 * (moved - self.drawn_ft) / self.drawn_ft for moved in self.moved_ft]
+
+    @property
+    def largest_percent(self) -> float:
+        return round(max(self.changes, key=lambda change: abs(change)), 1)
+
+
+@dataclass(frozen=True)
 class SecondRow:
     key: str
     name: str
@@ -103,9 +127,16 @@ class ProjectionRow:
 class Report:
     control: dict[str, list[ControlRow]]
     real: list[RealRow]
+    moved: list[MovedRow]
     second: list[SecondRow]
     confidence: list[ConfidenceRow]
     projection: list[ProjectionRow]
+
+    @property
+    def moved_changes(self) -> tuple[float, float]:
+        """How much a total changes when its outline is moved: in the middle of all cases, and at most. Percent."""
+        sizes = [abs(change) for row in self.moved for change in row.changes]
+        return round(statistics.median(sizes), 1), round(max(sizes), 1)
 
     def as_json(self) -> dict[str, object]:
         def with_difference(row: ControlRow | RealRow) -> dict[str, object]:
@@ -115,6 +146,9 @@ class Report:
             "draws": DRAWS,
             "control": {condition: [with_difference(row) for row in rows] for condition, rows in self.control.items()},
             "real": [with_difference(row) for row in self.real],
+            "moved_by_ft": _ft(MOVED_M),
+            "moved_changes": self.moved_changes,
+            "moved": [{**asdict(row), "largest_percent": row.largest_percent} for row in self.moved],
             "second": [asdict(row) for row in self.second],
             "confidence": [asdict(row) for row in self.confidence],
             "projection": [asdict(row) for row in self.projection],
@@ -182,11 +216,36 @@ def _confidence_votes(site: ControlSite, measurement: Measurement) -> Votes:
     return votes
 
 
-def _real_job(key: str) -> RealRow:
-    site = next(site for site in REPORTED if site.key == key)
+def _measured(site: RealSite) -> tuple[Boundary, Ground, Measurement]:
     boundary = check(site.rings_lonlat())
     ground = ground_from_geotiff(site.ground_tiff(), SitePlane.over(boundary.rings))
-    measurement = measure(boundary, ground)
+    return boundary, ground, measure(boundary, ground)
+
+
+def _real_site(key: str) -> RealSite:
+    return next(site for site in REPORTED if site.key == key)
+
+
+def _moved_job(key: str) -> MovedRow:
+    site = _real_site(key)
+    drawn = _measured(site)[2]
+    moves = []
+    for number in range(MOVES):
+        way = 2 * math.pi * number / MOVES
+        moves.append(_measured(site.moved(MOVED_M * math.cos(way), MOVED_M * math.sin(way)))[2])
+    return MovedRow(
+        key=key,
+        name=site.name,
+        drawn_ft=_ft(drawn.total_m(Decision.FENCE)),
+        moved_ft=tuple(_ft(moved.total_m(Decision.FENCE)) for moved in moves),
+        undecided_ft=tuple(_ft(moved.total_m(Decision.UNDECIDED)) for moved in moves),
+        turned_ft=_ft(math.fsum(turned_round_m(drawn, moved) for moved in moves) / MOVES),
+    )
+
+
+def _real_job(key: str) -> RealRow:
+    site = _real_site(key)
+    boundary, ground, measurement = _measured(site)
     second = second_opinion(boundary, ground, measurement.stations)
     covers = measurement.stations.covers_m
     fenced, undecided = (_decided(measurement, d) for d in (Decision.FENCE, Decision.UNDECIDED))
@@ -248,7 +307,8 @@ def build_report(workers: int | None = None) -> Report:
     jobs = [(key, c, draw) for c in CONDITIONS for key in keys for draw in range(1 if c == "clean" else DRAWS)]
     with ProcessPoolExecutor(workers or max(1, (os.cpu_count() or 2) - 1)) as pool:
         control = dict(zip(jobs, pool.map(_control_job, jobs, chunksize=2), strict=True))
-        real = list(pool.map(_real_job, [site.key for site in REPORTED]))
+        moving = pool.map(_moved_job, [site.key for site in REPORTED])
+        real, moved = list(pool.map(_real_job, [site.key for site in REPORTED])), list(moving)
     rows = {
         c: [_control_row(key, c, [r[0] for j, r in control.items() if j[:2] == (key, c)]) for key in keys]
         for c in CONDITIONS
@@ -260,7 +320,7 @@ def build_report(workers: int | None = None) -> Report:
             figures = (_ft(value) for value in (score.known_m, said, missed, extra))
             second.append(SecondRow(key, name, condition, *figures))
     votes = [vote for result in control.values() for vote in result[1]]
-    return Report(rows, real, second, _confidence_rows(votes), projection_rows())
+    return Report(rows, real, moved, second, _confidence_rows(votes), projection_rows())
 
 
 def _control_row(key: str, condition: str, scores: list[Score]) -> ControlRow:

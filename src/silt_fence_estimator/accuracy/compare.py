@@ -95,16 +95,10 @@ def score(lengths_m: Sequence[float], known: Sequence[Stretch], measurement: Mea
     """Compare in steps of 10 cm, so that a run in the wrong place counts even when the totals agree."""
     missed = extra = 0.0
     for ring, length in enumerate(lengths_m):
-        steps = max(1, round(length / STEP_M))
-        at = (np.arange(steps) + 0.5) * length / steps
+        at, step = _steps(length)
         right = _covered(at, length, [(s.from_m, s.to_m) for s in known if s.ring == ring])
-        spans = {
-            decision: [(s.from_m, s.to_m) for s in measurement.stretches if s.ring == ring and s.decision is decision]
-            for decision in Decision
-        }
-        fence, none = _covered(at, length, spans[Decision.FENCE]), _covered(at, length, spans[Decision.NONE])
-        missed += float((right & none).sum()) * length / steps
-        extra += float((~right & fence).sum()) * length / steps
+        missed += float((right & _answered(measurement, ring, at, Decision.NONE)).sum()) * step
+        extra += float((~right & _answered(measurement, ring, at, Decision.FENCE)).sum()) * step
     return Score(
         known_m=math.fsum(stretch.length_m for stretch in known),
         measured_m=measurement.total_m(Decision.FENCE),
@@ -113,6 +107,27 @@ def score(lengths_m: Sequence[float], known: Sequence[Stretch], measurement: Mea
         extra_m=extra,
         perimeter_m=math.fsum(lengths_m),
     )
+
+
+def turned_round_m(first: Measurement, second: Measurement) -> float:
+    """Meters that are fence in one and no fence in the other, for one outline measured in two places."""
+    turned = 0.0
+    for ring, line in enumerate(first.lines):
+        at, step = _steps(line.length_m)
+        for one, other in ((first, second), (second, first)):
+            both = _answered(one, ring, at, Decision.FENCE) & _answered(other, ring, at, Decision.NONE)
+            turned += float(both.sum()) * step
+    return turned
+
+
+def _steps(length_m: float) -> tuple[Heights, float]:
+    count = max(1, round(length_m / STEP_M))
+    return (np.arange(count) + 0.5) * length_m / count, length_m / count
+
+
+def _answered(measurement: Measurement, ring: int, at_m: Heights, decision: Decision) -> NDArray[np.bool_]:
+    spans = [(s.from_m, s.to_m) for s in measurement.stretches if s.ring == ring and s.decision is decision]
+    return _covered(at_m, measurement.lines[ring].length_m, spans)
 
 
 def _covered(at_m: Heights, length_m: float, spans: Sequence[tuple[float, float]]) -> NDArray[np.bool_]:

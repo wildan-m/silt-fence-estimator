@@ -10,7 +10,7 @@ as results.
 
 import json
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from importlib import resources
 
 import numpy as np
@@ -46,6 +46,11 @@ class RealSite:
             points = [(round(float(a), 7), round(float(b), 7)) for a, b in zip(lon, lat, strict=True)]
             rings.append([*points, points[0]])
         return rings
+
+    def moved(self, right_m: float, up_m: float) -> RealSite:
+        """The same outline laid down a little to one side."""
+        rings = tuple(tuple((x + right_m, y + up_m) for x, y in ring) for ring in self.outline_m)
+        return replace(self, outline_m=rings)
 
     def ground_tiff(self) -> bytes:
         return (GROUND / f"{self.key}.tif").read_bytes()

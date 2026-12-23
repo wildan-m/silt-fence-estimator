@@ -13,7 +13,17 @@ from collections.abc import Iterable, Sequence
 from pathlib import Path
 
 from silt_fence_estimator.accuracy.disturb import CONDITIONS, LEVELS
-from silt_fence_estimator.accuracy.tables import DRAWS, ControlRow, RealRow, Report, build_report
+from silt_fence_estimator.accuracy.tables import (
+    DRAWS,
+    MOVED_M,
+    MOVES,
+    ControlRow,
+    MovedRow,
+    RealRow,
+    Report,
+    build_report,
+)
+from silt_fence_estimator.units import feet
 
 PACKAGE = Path(__file__).parent.parent
 FIGURES = PACKAGE / "data" / "accuracy.json"
@@ -87,7 +97,16 @@ def summary(report: Report) -> str:
     lines += [
         f"  {row.name:52s} {_signed(row.difference_ft):>7s} ft {_percent(row.percent):>9s}" for row in report.real
     ]
+    middle, most = report.moved_changes
+    lines += [
+        f"The same outlines moved {_moved_by()} to {MOVES} sides ({len(report.moved) * MOVES} measurements):",
+        f"  the total changes by {middle:.1f} % or less in half of them, and by {most:.1f} % at most",
+    ]
     return "\n".join(lines)
+
+
+def _moved_by() -> str:
+    return f"{feet(MOVED_M):.0f} ft"
 
 
 # ---- the page
@@ -120,6 +139,7 @@ def render(report: Report) -> str:
         ),
         f"On the {len(report.real)} sites on real ground there is no right answer, only a second opinion. It found "
         f"{second:,} ft, the tool measured {measured:,} ft, and {both:,} ft are the same feet.",
+        _moved_in_short(report),
         "Wrong feet count both ways: fence where water does not leave, and no fence where it does. A total can look "
         "right while the run is in the wrong place, so the two are never set off against each other.",
         "## Control sites",
@@ -176,6 +196,26 @@ def render(report: Report) -> str:
         "Same feet are the feet that both methods call fence. Runoff is the share of the water falling on the site "
         "that the second method sends across the line inside a measured run; the rest crosses in undecided stretches "
         "or where no fence was called for.",
+        f"## When the line is drawn {_moved_by()} off",
+        "No line on a map is exact to the foot, and USGS heights and map coordinates lie three to seven feet apart to "
+        "begin with (see Position in [method.md](method.md)). So each outline on real ground is measured "
+        f"{MOVES} more times, moved as a whole by {_moved_by()} ({MOVED_M:g} m), once to every side.",
+        _table(
+            [
+                "Site",
+                "As drawn ft",
+                "Least ft",
+                "Most ft",
+                "Largest change",
+                "Undecided ft, least to most",
+                "Turned round ft",
+            ],
+            [_moved_cells(row) for row in report.moved],
+            "lrrrrrr",
+        ),
+        "Turned round are feet that are fence for one position of the line and no fence for the other, on average over "
+        "the moves. Feet that become undecided, or stop being so, are not in it: the estimator is asked about those.",
+        _moved_in_short(report),
         "## How good the second method is",
         "The same flow routing on the control sites, where the right answer is known.",
         _table(
@@ -232,6 +272,14 @@ def render(report: Report) -> str:
     return "\n\n".join(parts) + "\n"
 
 
+def _moved_in_short(report: Report) -> str:
+    middle, most = report.moved_changes
+    return (
+        f"Moving an outline on real ground {_moved_by()} to one side changes its total by {middle:.1f} % or less in "
+        f"half of {len(report.moved) * MOVES} cases, and by {most:.1f} % at most."
+    )
+
+
 def _second_total(report: Report, condition: str) -> str:
     rows = [row for row in report.second if row.condition == condition]
     known = sum(row.known_ft for row in rows)
@@ -265,6 +313,18 @@ def _real_cells(row: RealRow) -> list[str]:
         f"{row.both_ft:,}",
         f"{row.water_fenced} %",
         row.note,
+    ]
+
+
+def _moved_cells(row: MovedRow) -> list[str]:
+    return [
+        row.name,
+        f"{row.drawn_ft:,}",
+        f"{min(row.moved_ft):,}",
+        f"{max(row.moved_ft):,}",
+        _percent(row.largest_percent),
+        f"{min(row.undecided_ft):,} to {max(row.undecided_ft):,}",
+        f"{row.turned_ft:,}",
     ]
 
 
