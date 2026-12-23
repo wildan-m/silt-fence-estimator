@@ -1,13 +1,15 @@
 """The seeded sites, on a clean database: every state is there, and no network was needed."""
 
+from datetime import datetime, timedelta
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import pytest
 from fastapi.testclient import TestClient
 
 from silt_fence_estimator.cli import main
 from silt_fence_estimator.desk.api import create_app
-from silt_fence_estimator.desk.seed import SITES, is_empty, seed
+from silt_fence_estimator.desk.seed import SITES, is_empty, office_time, seed
 from silt_fence_estimator.desk.settings import SEEDED_PASSWORD, Settings, load_env_file
 from silt_fence_estimator.desk.store import Store
 
@@ -29,6 +31,15 @@ def test_a_clean_database_is_filled_with_sites_in_every_state(tmp_path: Path) ->
             for quote in shown["quotes"]:
                 page = client.get(f"/api/public/quotes/{quote['link'].removeprefix('/q/')}")
                 assert page.status_code == (410 if quote["expired"] else 200)
+
+
+def test_seeded_times_are_in_office_hours_and_never_ahead_of_now() -> None:
+    sunday_noon = datetime(2026, 12, 20, 12, tzinfo=ZoneInfo("America/New_York"))
+    friday = sunday_noon - timedelta(days=2)
+    assert {office_time(days, 10, 5, sunday_noon).date() for days in (0, 1, 2)} == {friday.date()}
+    assert office_time(4, 15, 73, sunday_noon) == datetime(2026, 12, 16, 15, 13, tzinfo=sunday_noon.tzinfo)
+    early = datetime(2026, 12, 21, 6, tzinfo=sunday_noon.tzinfo)
+    assert office_time(0, 8, 0, early) < early
 
 
 def test_seeding_twice_is_refused_unless_told_to_start_again(

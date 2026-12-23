@@ -89,6 +89,7 @@ def _laid_out(snapshot: Snapshot, sheets: int) -> tuple[bytes, int]:
             Spacer(0, 10),
             _run_table(snapshot),
             Spacer(0, 8),
+            *_note(snapshot),
             KeepTogether([Paragraph(words, SMALL) for words in _small_print(snapshot)]),
         ]
     )
@@ -106,7 +107,7 @@ def _escaped(words: str) -> str:
 def _heading(snapshot: Snapshot) -> Table:
     big = ParagraphStyle("big", fontName=LABEL_BOLD, fontSize=22, leading=24, textColor=HexColor(INK))
     right = ParagraphStyle("right", fontName=LABEL_BOLD, fontSize=22, leading=24, textColor=HexColor(INK), alignment=2)
-    where = f"{_escaped(snapshot.site_name)}, {_escaped(snapshot.place)}"
+    where = _escaped(", ".join(part for part in (snapshot.site_name, snapshot.place) if part))
     under = ParagraphStyle("under", parent=LEAD, alignment=2)
     table = Table(
         [
@@ -187,13 +188,18 @@ def _small_print(snapshot: Snapshot) -> list[str]:
     words = [
         "From and To are feet along the outline, clockwise from its first corner: 3+25 is 325 ft. Each run is charged "
         "at its length rounded to the nearest foot.",
-        f"Ground: {snapshot.ground_credit}, {snapshot.surveyed}. Grading done after that is not in it.",
+        snapshot.ground,
     ]
     if snapshot.gathers:
         words.append("A small triangle marks a place where water gathers. Fence alone does not hold a stream.")
-    if snapshot.note:
-        words.insert(0, _escaped(snapshot.note).replace("\n", "<br/>"))
     return words
+
+
+def _note(snapshot: Snapshot) -> list[Flowable]:
+    """What the office wrote to the customer."""
+    if not snapshot.note:
+        return []
+    return [Paragraph(_escaped(snapshot.note).replace("\n", "<br/>"), LEAD), Spacer(0, 6)]
 
 
 def _day(iso: str) -> str:
@@ -211,15 +217,13 @@ def _title_block(canvas: Canvas, snapshot: Snapshot, number: int, count: int) ->
     canvas.setStrokeColor(INK)
     canvas.setLineWidth(1.2)
     canvas.rect(MARGIN, MARGIN, INSIDE, BLOCK)
-    canvas.setFillColor(ORANGE)
-    canvas.rect(MARGIN, MARGIN + BLOCK - 4, INSIDE, 4, stroke=0, fill=1)
     left = MARGIN + 10
     canvas.setFillColor(INK)
     canvas.setFont(LABEL_BOLD, 17)
-    canvas.drawString(left, MARGIN + 32, business.NAME)
+    canvas.drawString(left, MARGIN + 34, business.NAME)
     canvas.setFont(BODY, 8.5)
-    canvas.drawString(left, MARGIN + 19, business.TRADE)
-    canvas.drawString(left, MARGIN + 8, f"{business.PHONE}   {business.EMAIL}")
+    canvas.drawString(left, MARGIN + 21, business.TRADE)
+    canvas.drawString(left, MARGIN + 10, f"{business.PHONE}   {business.EMAIL}")
     cells = (
         ("Quote", snapshot.number, 74.0),
         ("Issued", _short_day(snapshot.issued_on), 70.0),
@@ -229,7 +233,7 @@ def _title_block(canvas: Canvas, snapshot: Snapshot, number: int, count: int) ->
     x = MARGIN + INSIDE - sum(cell[2] for cell in cells)
     canvas.setLineWidth(0.6)
     for label, value, wide in cells:
-        canvas.line(x, MARGIN, x, MARGIN + BLOCK - 4)
+        canvas.line(x, MARGIN, x, MARGIN + BLOCK)
         canvas.setFont(LABEL, 8)
         canvas.setFillColor(MUTED)
         canvas.drawString(x + 6, MARGIN + 38, label)

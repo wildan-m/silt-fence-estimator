@@ -4,7 +4,9 @@ import json
 import os
 import time
 from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from threading import Lock
 from typing import Any
 
 import httpx2
@@ -83,6 +85,29 @@ def test_a_clip_is_asked_for_once_and_then_read_from_disk(tmp_path: Path) -> Non
     assert len(service.asked) == 2
     assert first.surveys[0].surveyed_from == "2019-01-05"
     assert 0 < first.empty_share < 0.02
+
+
+def test_people_at_the_same_moment_are_served_one_request_at_a_time(tmp_path: Path) -> None:
+    going = Lock()
+    side_by_side: list[str] = []
+
+    def slow_ground(request: httpx2.Request) -> httpx2.Response:
+        alone = going.acquire(blocking=False)
+        if not alone:
+            side_by_side.append(request.url.path)
+            return ground(request)
+        time.sleep(0.05)
+        going.release()
+        return ground(request)
+
+    service = Service(slow_ground)
+    source, _ = usgs(service, tmp_path)
+    farther_north = (PLACE[0], PLACE[1] + 0.01, PLACE[2], PLACE[3] + 0.01)
+    with ThreadPoolExecutor(4) as people:
+        asked = [people.submit(source.clip, *place, 50) for place in (PLACE, farther_north, PLACE, farther_north)]
+    assert not side_by_side
+    assert len(service.asked) == 4  # two places, for each the raster and its surveys
+    assert asked[0].result() == asked[2].result() != asked[1].result()
 
 
 def test_only_one_meter_data_is_accepted_on_whole_meters(tmp_path: Path) -> None:

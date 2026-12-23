@@ -15,7 +15,7 @@ import uvicorn
 
 from silt_fence_estimator.desk.api import WEB, create_app
 from silt_fence_estimator.desk.seed import is_empty, seed
-from silt_fence_estimator.desk.settings import SEEDED_PASSWORD, Settings, load_env_file
+from silt_fence_estimator.desk.settings import SEEDED_PASSWORD, Settings, SettingsError, load_env_file
 from silt_fence_estimator.desk.store import Store
 
 
@@ -29,7 +29,11 @@ def main(arguments: Sequence[str] | None = None) -> int:
     options = parser.parse_args(arguments)
 
     load_env_file(Path(".env"))
-    settings = Settings.read()
+    try:
+        settings = Settings.read()
+    except SettingsError as fault:
+        print(fault)
+        return 1
     if options.command == "seed":
         return _seed(settings, reset=options.reset)
     return _serve(settings, options.port or settings.port)

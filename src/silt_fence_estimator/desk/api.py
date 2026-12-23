@@ -20,7 +20,10 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 from starlette.concurrency import run_in_threadpool
+from starlette.datastructures import MutableHeaders
+from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.gzip import GZipMiddleware
+from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from silt_fence_estimator.accuracy.disturb import LEVELS
 from silt_fence_estimator.desk import business
@@ -302,7 +305,7 @@ def list_sites(desk: DeskHere) -> list[SiteLine]:
                 _, result = measurement_of(db, site)
                 plan = latest_plan(db, site["measurement_id"])
                 touched = (plan.saved_at, plan.saved_by)
-            quotes = quotes_of(db, site["id"], day)
+            quotes = quotes_of(db, site["id"], day, desk.settings.public_url)
             if quotes and quotes[0].issued_at > touched[0]:
                 touched = (quotes[0].issued_at, quotes[0].issued_by)
             lines.append(
@@ -367,7 +370,7 @@ def show_site(site_id: SiteId, desk: DeskHere) -> SiteDetail:
             result=result,
             plan=plan,
             history=history,
-            quotes=quotes_of(db, site_id, today()),
+            quotes=quotes_of(db, site_id, today(), desk.settings.public_url),
         )
 
 
@@ -389,13 +392,27 @@ def shade(ground_id: SiteId, desk: DeskHere) -> Response:
 
 @office.get("/sites/{site_id}/thumbnail.svg")
 def thumbnail(site_id: SiteId, desk: DeskHere) -> Response:
+    """The outline and its runs, small enough for a list."""
+    return _drawn(desk, site_id, 96, 64, detailed=False)
+
+
+@office.get("/sites/{site_id}/plan.svg")
+def plan_drawing(site_id: SiteId, desk: DeskHere) -> Response:
+    """The saved plan the way a quote prints it."""
+    return _drawn(desk, site_id, 660, 300, detailed=True)
+
+
+def _drawn(desk: Desk, site_id: int, width: float, height: float, *, detailed: bool) -> Response:
     with _reading(desk) as db:
         site = site_row(db, site_id)
-        _, result = measurement_of(db, site)
+        measurement, result = measurement_of(db, site)
         plan = latest_plan(db, site["measurement_id"])
-    drawing = draw_plan(result.rings, plan.stretches, [], None, 96, 64)
+        ground = db.execute("SELECT terrain FROM grounds WHERE id = ?", (measurement["ground_id"],)).fetchone()
+    terrain = json.loads(ground["terrain"]) if detailed else None
+    gathers = result.gathers if detailed else []
+    drawing = draw_plan(result.rings, plan.stretches, gathers, terrain, width, height, text=12)
     return Response(
-        to_svg(drawing, f"Outline of {site['name']}"),
+        to_svg(drawing, f"Site plan of {site['name']}"),
         media_type="image/svg+xml",
         headers={"Cache-Control": "private, no-cache"},
     )
@@ -475,7 +492,8 @@ def add_quote(site_id: SiteId, body: QuoteRequest, person: Person, desk: DeskHer
     quote_id = issue_quote(desk.store, site_id, body, person)
     with _reading(desk) as db:
         owner = db.execute("SELECT site_id FROM quotes WHERE id = ?", (quote_id,)).fetchone()["site_id"]
-        return next(quote for quote in quotes_of(db, owner, today()) if quote.id == quote_id)
+        issued = quotes_of(db, owner, today(), desk.settings.public_url)
+        return next(quote for quote in issued if quote.id == quote_id)
 
 
 @office.get("/quotes/{quote_id}/pdf")
@@ -546,15 +564,38 @@ def create_app(settings: Settings, client: httpx2.Client | None = None, web: Pat
         yield
         await run_in_threadpool(desk.close)
 
-    app = FastAPI(title=business.NAME, docs_url=None, redoc_url=None, openapi_url=None, lifespan=running)
+    app = FastAPI(
+        title=business.NAME,
+        docs_url=None,
+        redoc_url=None,
+        openapi_url=None,
+        lifespan=running,
+    )
     app.state.desk = desk
     app.add_middleware(GZipMiddleware, minimum_size=1_000)
+    app.add_middleware(Guard, public_url=settings.public_url)
     app.include_router(open_routes)
     app.include_router(office)
     _add_refusals(app)
-    _add_guards(app)
     _add_pages(app, web)
     return app
+
+
+def _in_words(field: str, fault: dict[str, Any]) -> str:
+    """What is wrong with one value that came in, for the person who typed it."""
+    name = f"The {field.rpartition('.')[2].replace('_', ' ')}"
+    limits = fault.get("ctx", {})
+    match fault["type"]:
+        case "missing" | "string_too_short":
+            return f"{name} is empty."
+        case "string_too_long":
+            return f"{name} is too long. It can have {limits['max_length']} characters."
+        case "greater_than_equal":
+            return f"{name} has to be at least {limits['ge']:,}."
+        case "less_than_equal":
+            return f"{name} can be {limits['le']:,} at most."
+        case _:
+            return f"{name} cannot be read: {fault['msg'].lower()}."
 
 
 def _add_refusals(app: FastAPI) -> None:
@@ -563,8 +604,8 @@ def _add_refusals(app: FastAPI) -> None:
     def answer(status: int, code: str, message: str, **more: Any) -> JSONResponse:
         return JSONResponse({"code": code, "message": message, **more}, status)
 
-    @app.exception_handler(HTTPException)
-    async def refused(_: Request, fault: HTTPException) -> JSONResponse:
+    @app.exception_handler(StarletteHTTPException)  # the parent of FastAPI's own, so that both come here
+    async def refused(_: Request, fault: StarletteHTTPException) -> JSONResponse:
         detail: Any = fault.detail
         if not isinstance(detail, dict):
             detail = {"code": "refused", "message": str(detail)}
@@ -573,8 +614,8 @@ def _add_refusals(app: FastAPI) -> None:
     @app.exception_handler(RequestValidationError)
     async def malformed(_: Request, fault: RequestValidationError) -> JSONResponse:
         first = fault.errors()[0]
-        field = ".".join(str(part) for part in first["loc"][1:]) or "the request"
-        return answer(422, "invalid", f"{field}: {first['msg']}", field=field)
+        field = ".".join(str(part) for part in first["loc"][1:]) or "request"
+        return answer(422, "invalid", _in_words(field, first), field=field)
 
     @app.exception_handler(NotFound)
     async def missing(_: Request, fault: NotFound) -> JSONResponse:
@@ -613,23 +654,52 @@ def _add_refusals(app: FastAPI) -> None:
         return answer(status, fault.problem, fault.message, can_retry=fault.can_retry)
 
 
-def _add_guards(app: FastAPI) -> None:
-    @app.middleware("http")
-    async def guard(request: Request, call_next: Any) -> Response:
-        if request.method not in ("GET", "HEAD", "OPTIONS"):
-            origin = request.headers.get("origin")
-            if origin and origin.split("://", 1)[-1] != request.headers.get("host"):
-                return JSONResponse({"code": "origin", "message": "That request came from another website."}, 403)
-            if int(request.headers.get("content-length") or 0) > LARGEST_BODY:
-                return JSONResponse(
-                    {"code": "too_big_file", "message": "The file is over 2 MB. An outline is a few kilobytes."}, 413
+class Guard:
+    """Refuses changes sent from another website and bodies that are too big, and puts the security headers on answers.
+
+    Plain ASGI: a browser that goes away in the middle of a request is nobody's fault and leaves no trace.
+    """
+
+    def __init__(self, app: ASGIApp, public_url: str = "") -> None:
+        self.app = app
+        self.public_host = public_url.partition("://")[2]  # a proxy may put its own name in the Host header
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+        request = Request(scope)
+        origin = request.headers.get("origin")
+        app = self.app
+        if (
+            request.method not in ("GET", "HEAD", "OPTIONS")
+            and origin
+            and origin.partition("://")[2] not in {request.headers.get("host"), self.public_host} - {""}
+        ):
+            app = JSONResponse({"code": "origin", "message": "That request came from another website."}, 403)
+
+        received = 0
+
+        async def receive_counted() -> Message:
+            nonlocal received
+            message = await receive()
+            received += len(message.get("body", b""))
+            if received > LARGEST_BODY:
+                raise HTTPException(
+                    413, {"code": "too_big_file", "message": "The file is over 2 MB. An outline is a few kilobytes."}
                 )
-        response: Response = await call_next(request)
-        for name, value in SECURITY_HEADERS.items():
-            response.headers.setdefault(name, value)
-        if request.url.path.startswith("/api/"):
-            response.headers.setdefault("Cache-Control", "no-store")
-        return response
+            return message
+
+        async def send_guarded(message: Message) -> None:
+            if message["type"] == "http.response.start":
+                headers = MutableHeaders(scope=message)
+                for name, value in SECURITY_HEADERS.items():
+                    headers.setdefault(name, value)
+                if request.url.path.startswith("/api/"):
+                    headers.setdefault("Cache-Control", "no-store")
+            await send(message)
+
+        await app(scope, receive_counted, send_guarded)
 
 
 def _add_pages(app: FastAPI, web: Path) -> None:

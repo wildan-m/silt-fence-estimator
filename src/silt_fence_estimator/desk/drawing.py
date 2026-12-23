@@ -56,13 +56,14 @@ class Text:
 
 @dataclass(frozen=True)
 class Flag:
-    """The number of a run on graphite and its footage on orange, like flagging tape tied to a stake."""
+    """The number of a run on orange and its footage beside it, like flagging tape tied to a stake."""
 
     at: Point
     number: str
     words: str  # empty where there is only room for the number
     size: float
     turned_deg: float
+    tied_to: Point | None = None  # the place on the run, when the flag stands apart from it
 
     @property
     def number_wide(self) -> float:
@@ -135,6 +136,7 @@ def draw_plan(
         marks += _fence(line, 1 if stretch.ring == 0 else -1, scale, text)
     drops = [paper([point_at(rings[place.ring], place.at_ft)])[0] for place in gathers]
     flags = _flags(runs, outline, drops, width, height, text)
+    marks += [Stroke((flag.tied_to, flag.at), INK, 0.08 * text) for flag in flags if flag.tied_to]
     marks += [_drop(at, text) for at in drops]
     marks += flags
     taken = unary_union([*(flag.outline() for flag in flags), *(Polygon(ring).exterior.buffer(2) for ring in outline)])
@@ -293,7 +295,7 @@ def _places(
             for side in (-1, 1):
                 for distance in (1.5, 2.6, 3.7):
                     at = _step(on_line, across, side * distance * text)
-                    flag = Flag(at, number, words, text, _upright(angle))
+                    flag = Flag(at, number, words, text, _upright(angle), on_line if distance > 2 else None)
                     on_hachures = ring.contains(ShapePoint(at)) == is_hole  # they stand on the side off the site
                     penalty = off_middle + 0.25 * on_hachures + 0.3 * (1 - length / longest) + 0.15 * (distance - 1.5)
                     yield penalty, flag
@@ -393,8 +395,9 @@ def _svg_text(mark: Text) -> str:
     )
 
 
-def _svg_box(x: float, y: float, wide: float, tall: float, fill: str) -> str:
-    return f'<rect x="{x:.1f}" y="{y:.1f}" width="{wide:.1f}" height="{tall:.1f}" fill="{fill}"/>'
+def _svg_box(x: float, y: float, wide: float, tall: float, fill: str, edge: str = "") -> str:
+    line = f' stroke="{edge}"' if edge else ""
+    return f'<rect x="{x:.1f}" y="{y:.1f}" width="{wide:.1f}" height="{tall:.1f}" fill="{fill}"{line}/>'
 
 
 def _svg_flag(mark: Flag) -> str:
@@ -404,12 +407,12 @@ def _svg_flag(mark: Flag) -> str:
     parts = [
         f'<g transform="translate({x:.1f} {y:.1f}) rotate({mark.turned_deg:.1f})" font-size="{mark.size:.3g}" '
         'font-weight="600">',
-        _svg_box(left, top, mark.number_wide, mark.tall, INK),
-        f'<text x="{left + mark.number_wide / 2:.1f}" y="{down}" fill="{PAPER}">{mark.number}</text>',
+        _svg_box(left, top, mark.number_wide, mark.tall, ORANGE, ORANGE),
+        f'<text x="{left + mark.number_wide / 2:.1f}" y="{down}" fill="{INK}">{mark.number}</text>',
     ]
     if mark.words:
         start = left + mark.number_wide
-        parts.append(_svg_box(start, top, mark.words_wide, mark.tall, ORANGE))
+        parts.append(_svg_box(start, top, mark.words_wide, mark.tall, PAPER, ORANGE))
         middle = f"{start + mark.words_wide / 2:.1f}"
         parts.append(f'<text x="{middle}" y="{down}" fill="{INK}">{html.escape(mark.words)}</text>')
     return "".join([*parts, "</g>"])
@@ -436,11 +439,11 @@ def to_canvas(drawing: Drawing, canvas: Canvas, fonts: tuple[str, str]) -> None:
             _pdf_words(canvas, 0, mark.words, fonts[1] if mark.bold else fonts[0], mark.size, mark.color)
         else:
             left, low = -(mark.number_wide + mark.words_wide) / 2, -mark.tall / 2
-            _pdf_box(canvas, left, low, mark.number_wide, mark.tall, INK)
-            _pdf_words(canvas, left + mark.number_wide / 2, mark.number, fonts[1], mark.size, PAPER)
+            _pdf_box(canvas, left, low, mark.number_wide, mark.tall, ORANGE, ORANGE)
+            _pdf_words(canvas, left + mark.number_wide / 2, mark.number, fonts[1], mark.size, INK)
             if mark.words:
                 start = left + mark.number_wide
-                _pdf_box(canvas, start, low, mark.words_wide, mark.tall, ORANGE)
+                _pdf_box(canvas, start, low, mark.words_wide, mark.tall, PAPER, ORANGE)
                 _pdf_words(canvas, start + mark.words_wide / 2, mark.words, fonts[1], mark.size, INK)
         canvas.restoreState()
     canvas.restoreState()
@@ -460,9 +463,13 @@ def _pdf_stroke(mark: Stroke, canvas: Canvas, height: float) -> None:
     canvas.drawPath(path, stroke=1, fill=1 if mark.fill else 0)
 
 
-def _pdf_box(canvas: Canvas, x: float, y: float, wide: float, tall: float, fill: str) -> None:
+def _pdf_box(canvas: Canvas, x: float, y: float, wide: float, tall: float, fill: str, edge: str = "") -> None:
     canvas.setFillColor(fill)
-    canvas.rect(x, y, wide, tall, stroke=0, fill=1)
+    if edge:
+        canvas.setStrokeColor(edge)
+        canvas.setLineWidth(0.7)
+        canvas.setDash([])
+    canvas.rect(x, y, wide, tall, stroke=1 if edge else 0, fill=1)
 
 
 def _pdf_words(canvas: Canvas, x: float, words: str, font: str, size: float, color: str) -> None:

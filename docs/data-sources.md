@@ -10,7 +10,7 @@ What is written here is what the pages of each source say. Where they say nothin
 | Service | `https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer` |
 | What is taken | One GeoTIFF of heights in meters for the site and 50 m around it, on its UTM grid, 1 m cells |
 | License | Public domain. "Map services and data downloaded from The National Map are free and in the public domain." ([USGS](https://www.usgs.gov/faqs/what-are-terms-uselicensing-map-services-and-data-national-map)) |
-| Credit | "Map services and data available from U.S. Geological Survey, National Geospatial Program." It is on every plan and quote |
+| Credit | USGS asks for this sentence: "Map services and data available from U.S. Geological Survey, National Geospatial Program." Every quote carries it, on the page and in the PDF, with the years of the survey. The plan on the desk names the survey, the program and the years |
 | Resolution | 1 m where a lidar survey has been published. The service mixes in coarser data where it has not |
 | Precision | 6 cm between neighbors on a smooth surface and 10 cm overall for quality level 2 ([Lidar Base Specification](https://www.usgs.gov/ngp-standards-and-specifications/lidar-base-specification-tables)) |
 | Limits stated | 8,000 x 8,000 cells per request, in the service description. No request limit is published |
@@ -46,4 +46,6 @@ and the seeded sites. `index.json` beside them lists for each one the grid, the 
 day it was fetched, the credit line and the license. `tools/fetch_ground.py` fetches them again. The outlines drawn on
 them are fictional and follow no property line.
 
-Fonts: Barlow Condensed and Barlow Semi Condensed, SIL Open Font License 1.1. The license text is beside the files.
+Fonts: Barlow Condensed and Barlow Semi Condensed, SIL Open Font License 1.1. The PDF uses the
+files in `src/silt_fence_estimator/data/fonts/`, with the license text beside them. The screens take the same two
+families from the Fontsource packages, and the desk serves them itself.

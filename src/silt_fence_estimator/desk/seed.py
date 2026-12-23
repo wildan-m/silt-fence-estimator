@@ -7,9 +7,11 @@ seeding needs no network. Dates are counted back from today.
 from collections.abc import Callable
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass
-from datetime import timedelta
+from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
 
 from silt_fence_estimator.accuracy.real import REPORTED, TUNING, RealSite, ground_index
+from silt_fence_estimator.desk import business
 from silt_fence_estimator.desk.plan import FenceType, Stretch
 from silt_fence_estimator.desk.pricing import FIRST_BOOK, Extras, price
 from silt_fence_estimator.desk.quotes import QuoteRequest, issue_quote, latest_book, save_book
@@ -214,6 +216,14 @@ def _clip(key: str) -> ElevationClip:
     )
 
 
+def office_time(days_ago: int, hour: int, minute: int, today: datetime | None = None) -> datetime:
+    """A moment in office hours that many days back, on the Friday before when the day falls on a weekend."""
+    present = (today or now()).astimezone(ZoneInfo(business.TIME_ZONE))
+    day = present - timedelta(days=days_ago)
+    day -= timedelta(days=max(0, day.weekday() - 4))
+    return min(day.replace(hour=hour, minute=minute % 60, second=0, microsecond=0), present - timedelta(minutes=2))
+
+
 def is_empty(store: Store) -> bool:
     with store.read() as db:
         return db.execute("SELECT 1 FROM price_books LIMIT 1").fetchone() is None
@@ -224,7 +234,7 @@ def seed(store: Store, say: Callable[[str], None] = print) -> None:
     say(f"Measuring {sum(site.measured for site in SITES)} seeded sites ...")
     with ProcessPoolExecutor() as pool:
         results = dict(pool.map(measured, [site.clip for site in SITES if site.measured]))
-    save_book(store, 0, FIRST_BOOK, ONE, now() - timedelta(days=120))
+    save_book(store, 0, FIRST_BOOK, ONE, office_time(120, 9, 20))
     for site in reversed(SITES):
         add(store, site, results.get(site.clip))
     say(f"Seeded {len(SITES)} sites.")
@@ -232,7 +242,7 @@ def seed(store: Store, say: Callable[[str], None] = print) -> None:
 
 def add(store: Store, site: SeedSite, result: Result | None) -> None:
     outline = _outline(site.clip)
-    made = now() - timedelta(days=site.days_ago, hours=2)
+    made = office_time(site.days_ago, 8, 7 * site.days_ago)
     site_id = create_site(store, site.name, site.place, outline.lon, outline.lat, site.by, made)
     ground_id = store_ground(store, site_id, _clip(site.clip))
     if site.clip == "tune-sc-sumter":
@@ -261,7 +271,7 @@ def _editing(
     def step() -> None:
         with store.read() as db:
             plan = latest_plan(db, measurement_id)
-        moment = now() - timedelta(days=days_ago, minutes=70 - plan.version)
+        moment = office_time(days_ago, 9 + plan.version, 11 * days_ago)
         save_plan(store, site_id, measurement_id, plan.version, edit(result, plan.stretches), person, moment)
 
     return step
@@ -283,6 +293,6 @@ def _quoting(store: Store, site_id: int, quoted: Quoted, person: str) -> Callabl
             valid_days=quoted.valid_days,
             extras=quoted.extras,
         )
-        issue_quote(store, site_id, asked, person, now() - timedelta(days=quoted.days_ago))
+        issue_quote(store, site_id, asked, person, office_time(quoted.days_ago, 15, 13 * quoted.days_ago))
 
     return step

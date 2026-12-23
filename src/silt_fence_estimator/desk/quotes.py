@@ -21,7 +21,7 @@ from silt_fence_estimator.desk.pricing import FENCE_NAMES, SQFT_PER_ACRE, Extras
 from silt_fence_estimator.desk.result import Gather, Result, Ring, drains_to
 from silt_fence_estimator.desk.sites import Conflict, NotFound, latest_plan, measurement_of, site_row
 from silt_fence_estimator.desk.store import Store, new_id, now, stamp
-from silt_fence_estimator.sources.usgs import CREDIT
+from silt_fence_estimator.sources.usgs import CITATION
 
 LINK_BYTES = 32
 
@@ -69,11 +69,20 @@ class Snapshot(BaseModel):
     gathers: list[Gather]
     terrain: dict[str, Any]
     runs: list[QuotedRun]
+    extras: Extras
     price: Price
     edition: int
     book: PriceBook
     ground_credit: str
     surveyed: str
+
+    @property
+    def ground(self) -> str:
+        """Where the heights under the plan come from, and what they cannot know."""
+        return (
+            f"Ground: 1 m bare-earth elevation, {self.surveyed}. {self.ground_credit} "
+            "Grading done after the survey is not in it."
+        )
 
 
 class QuoteSummary(BaseModel):
@@ -81,6 +90,8 @@ class QuoteSummary(BaseModel):
     number: str
     version: int
     customer: str
+    note: str
+    extras: Extras
     fence_ft: int
     total_cents: int
     issued_at: str
@@ -114,7 +125,7 @@ def save_book(store: Store, base_edition: int, book: PriceBook, person: str, mom
         if current != base_edition:
             raise Conflict(
                 "newer_prices",
-                f"{row['saved_by']} saved new prices while you were editing. Load the page again before changing them.",
+                f"{row['saved_by']} saved new prices while you were editing. Yours have not been stored.",
             )
         db.execute(
             "INSERT INTO price_books (edition, book, saved_at, saved_by) VALUES (?, ?, ?, ?)",
@@ -191,10 +202,11 @@ def issue_quote(store: Store, site_id: int, asked: QuoteRequest, person: str, on
             gathers=result.gathers,
             terrain=json.loads(ground["terrain"]),
             runs=numbered_runs(plan.stretches, result),
+            extras=asked.extras,
             price=priced,
             edition=edition,
             book=book,
-            ground_credit=CREDIT,
+            ground_credit=CITATION,
             surveyed=surveyed(json.loads(ground["surveys"])),
         )
         return new_id(
@@ -226,7 +238,7 @@ def surveyed(surveys: list[list[str]]) -> str:
     return f"surveyed {years[0]}" if len(years) == 1 else f"surveyed {years[0]} to {years[-1]}"
 
 
-def quotes_of(db: sqlite3.Connection, site_id: int, on: date) -> list[QuoteSummary]:
+def quotes_of(db: sqlite3.Connection, site_id: int, on: date, public_url: str = "") -> list[QuoteSummary]:
     """Every version, the newest first."""
     rows = db.execute(
         "SELECT id, version, token, issued_at, issued_by, expires_on, fence_ft, total_cents, snapshot"
@@ -242,6 +254,8 @@ def quotes_of(db: sqlite3.Connection, site_id: int, on: date) -> list[QuoteSumma
                 number=snapshot["number"],
                 version=row["version"],
                 customer=snapshot["customer"],
+                note=snapshot["note"],
+                extras=snapshot["extras"],
                 fence_ft=row["fence_ft"],
                 total_cents=row["total_cents"],
                 issued_at=row["issued_at"],
@@ -249,7 +263,7 @@ def quotes_of(db: sqlite3.Connection, site_id: int, on: date) -> list[QuoteSumma
                 expires_on=row["expires_on"],
                 expired=row["expires_on"] < on.isoformat(),
                 replaced=place > 0,
-                link=f"/q/{row['token']}",
+                link=f"{public_url}/q/{row['token']}",
             )
         )
     return summaries
@@ -271,6 +285,7 @@ class PublicQuote(BaseModel):
     acres: float
     outline_ft: int
     runs: list[QuotedRun]
+    gathers: int
     price: Price
     drawing_wide: str
     drawing_narrow: str
@@ -313,10 +328,11 @@ def public_quote(db: sqlite3.Connection, token: str, on: date) -> PublicQuote:
         acres=snapshot.acres,
         outline_ft=round(snapshot.outline_ft),
         runs=snapshot.runs,
+        gathers=len(snapshot.gathers),
         price=snapshot.price,
         drawing_wide=_drawing(snapshot, 900, 520, 14),
         drawing_narrow=_drawing(snapshot, 360, 400, 13),
-        ground=f"{snapshot.ground_credit}, {snapshot.surveyed}",
+        ground=snapshot.ground,
     )
 
 

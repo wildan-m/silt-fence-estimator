@@ -2,6 +2,7 @@
 
 import io
 import json
+from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, timedelta
 from typing import Any
@@ -14,6 +15,7 @@ from pypdf import PdfReader
 from conftest import Desk
 from silt_fence_estimator.desk.quotes import today
 from silt_fence_estimator.desk.store import Store
+from silt_fence_estimator.sources.usgs import CITATION
 
 RIDGE, YARD = 1, 2
 
@@ -54,7 +56,7 @@ def test_a_quote_carries_the_plan_and_the_price_it_was_issued_with(desk: Desk) -
     assert desk.site(RIDGE)["state"] == "quoted"
 
 
-def test_new_prices_and_a_new_plan_leave_an_issued_quote_alone(desk: Desk) -> None:
+def test_new_prices_plans_measurements_and_outlines_leave_an_issued_quote_alone(desk: Desk) -> None:
     quote = issue(desk)
     before, pdf = public(desk, quote).json(), desk.client.get(f"/api/quotes/{quote['id']}/pdf").content
 
@@ -65,6 +67,9 @@ def test_new_prices_and_a_new_plan_leave_an_issued_quote_alone(desk: Desk) -> No
     site = desk.site(RIDGE)
     everywhere = [{**stretch, "decision": "fence", "fence_type": "super"} for stretch in site["plan"]["stretches"]]
     assert desk.save(site, everywhere).status_code == 200
+    assert desk.client.post(f"/api/sites/{RIDGE}/measure").status_code == 202
+    assert desk.wait(RIDGE)["state"] == "done"
+    assert desk.site(RIDGE)["plan"]["version"] == 1  # of the new measurement
     outline = {"type": "Polygon", "coordinates": [[[-81.7, 35.6], [-81.699, 35.6], [-81.699, 35.601], [-81.7, 35.6]]]}
     assert desk.client.put(f"/api/sites/{RIDGE}/boundary", content=json.dumps(outline)).status_code == 200
 
@@ -79,6 +84,13 @@ def test_a_later_version_marks_the_older_one_as_replaced(desk: Desk) -> None:
     assert public(desk, first).json()["replaced"] is True
     assert public(desk, second).json()["replaced"] is False
     assert [quote["version"] for quote in desk.site(RIDGE)["quotes"]] == [2, 1]
+
+
+def test_the_next_version_can_start_from_what_was_on_the_last_one(desk: Desk) -> None:
+    on_it = {"outlets": 3, "gates": 1, "hard_ground_ft": 40}
+    issue(desk, extras=on_it, note="Two trips.")
+    last = desk.site(RIDGE)["quotes"][0]
+    assert (last["extras"], last["note"]) == (on_it, "Two trips.")
 
 
 def test_the_same_request_sent_many_times_at_once_is_one_quote(desk: Desk) -> None:
@@ -146,6 +158,16 @@ def test_links_cannot_be_guessed_from_one_another(desk: Desk) -> None:
     assert TestClient(desk.app).get(f"/api/public/quotes/{links[0][:-1]}x").status_code == 404
 
 
+def test_a_link_leads_to_the_public_address_of_the_desk(open_desk: Callable[..., Desk]) -> None:
+    """The office may open the desk under another name than its customers do."""
+    desk = open_desk(public_url="https://desk.toeline.test")
+    link = issue(desk)["link"]
+    assert link.startswith("https://desk.toeline.test/q/")
+    assert desk.site(RIDGE)["quotes"][0]["link"] == link
+    [line] = [site for site in desk.client.get("/api/sites").json() if site["id"] == RIDGE]
+    assert line["last_quote"]["link"] == link
+
+
 def test_a_link_shows_its_quote_and_nothing_else_about_the_desk(desk: Desk) -> None:
     quote = issue(desk)
     issue(desk, request_id="request-2")
@@ -156,15 +178,31 @@ def test_a_link_shows_its_quote_and_nothing_else_about_the_desk(desk: Desk) -> N
         assert internal not in page.text
 
 
+def printed(desk: Desk, quote: dict[str, Any]) -> tuple[str, int]:
+    """The words of the PDF, and how many sheets it has."""
+    reader = PdfReader(io.BytesIO(desk.client.get(f"/api/quotes/{quote['id']}/pdf").content))
+    return " ".join(sheet.extract_text() for sheet in reader.pages), len(reader.pages)
+
+
+def test_a_site_without_a_town_leaves_no_comma_behind(desk: Desk) -> None:
+    with Store(desk.folder / "desk.sqlite3").write() as db:
+        db.execute("UPDATE sites SET place = '' WHERE id = ?", (RIDGE,))
+    words, _ = printed(desk, issue(desk))
+    name = desk.site(RIDGE)["name"]
+    assert name in words
+    assert f"{name}," not in words
+
+
 def test_the_pdf_says_what_the_page_says(desk: Desk) -> None:
     quote = issue(desk, note="Gate on the north side & <no> work on Sundays", extras={"outlets": 1})
     page = public(desk, quote).json()
-    reader = PdfReader(io.BytesIO(desk.client.get(f"/api/quotes/{quote['id']}/pdf").content))
-    words = " ".join(sheet.extract_text() for sheet in reader.pages)
+    words, sheets = printed(desk, quote)
     assert quote["number"] in words
     assert f"${quote['total_cents'] / 100:,.2f}" in words
     assert "Gate on the north side & <no> work on Sundays" in words
-    assert f"1 of {len(reader.pages)}" in words
+    assert f"1 of {sheets}" in words
+    assert CITATION in words
+    assert CITATION in page["ground"]
     for run in page["runs"]:
         assert f"{run['feet']:,}" in words
 
@@ -176,6 +214,14 @@ def test_the_drawing_is_sound_and_flags_every_run(desk: Desk) -> None:
         for run in page["runs"]:
             assert run["label"] in words
             assert f"{run['feet']:,}'" in words
+
+
+def test_the_desk_can_look_at_the_drawing_before_it_goes_out(desk: Desk) -> None:
+    answer = desk.client.get(f"/api/sites/{RIDGE}/plan.svg")
+    assert answer.headers["content-type"].startswith("image/svg")
+    words = [node.text for node in ElementTree.fromstring(answer.text).iter() if node.tag.endswith("text")]
+    assert "1" in words
+    assert "N" in words
 
 
 @pytest.mark.parametrize(

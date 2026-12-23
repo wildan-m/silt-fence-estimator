@@ -1,8 +1,10 @@
 """The desk from the outside: who gets in, a site from address to measurement, and what happens when things fail."""
 
+import asyncio
 import json
 import threading
 from collections.abc import Callable
+from pathlib import Path
 from typing import Any
 
 import httpx2
@@ -11,6 +13,7 @@ from fastapi.testclient import TestClient
 
 from conftest import PASSWORD, Desk
 from silt_fence_estimator.accuracy.real import REPORTED
+from silt_fence_estimator.desk import business
 from silt_fence_estimator.desk.api import create_app
 from silt_fence_estimator.desk.jobs import STEPS
 from silt_fence_estimator.desk.settings import Settings
@@ -42,6 +45,7 @@ OFFICE_ONLY = [
     ("GET", "/api/sites/1"),
     ("GET", "/api/sites/1/job"),
     ("GET", "/api/sites/1/thumbnail.svg"),
+    ("GET", "/api/sites/1/plan.svg"),
     ("PUT", "/api/sites/1/boundary"),
     ("POST", "/api/sites/1/ground"),
     ("POST", "/api/sites/1/measure"),
@@ -112,11 +116,85 @@ def test_a_change_sent_from_another_website_is_refused(desk: Desk) -> None:
     assert allowed.status_code == 201
 
 
+def test_a_proxy_that_renames_the_host_does_not_lock_the_office_out(open_desk: Callable[..., Desk]) -> None:
+    desk = open_desk(public_url="https://desk.toeline.test")
+    body = {"name": "Test pad", "place": "", "lon": OCONEE.lon, "lat": OCONEE.lat}
+    answers = {
+        "https://desk.toeline.test": 201,
+        "https://elsewhere.test": 403,
+        "https://[": 403,
+        "null": 403,
+    }
+    for origin, status in answers.items():
+        sent = desk.client.post("/api/sites", json=body, headers={"Origin": origin, "Host": "127.0.0.1:8150"})
+        assert sent.status_code == status, origin
+
+
 def test_every_answer_carries_the_security_headers(desk: Desk) -> None:
     for path in ("/api/sites", "/api/nothing", "/"):
         headers = desk.client.get(path).headers
         assert "default-src 'self'" in headers["content-security-policy"]
         assert headers["referrer-policy"] == "no-referrer"
+
+
+def test_a_file_that_is_too_big_is_refused_whether_or_not_it_says_its_length(desk: Desk) -> None:
+    half = b" " * 1_100_000
+    for content in (half + half, iter([half, half])):
+        refused = desk.client.put(f"/api/sites/{RIDGE}/boundary", content=content)
+        assert (refused.status_code, refused.json()["code"]) == (413, "too_big_file")
+        assert "default-src 'self'" in refused.headers["content-security-policy"]
+
+
+@pytest.mark.parametrize(
+    ("method", "path", "body", "words"),
+    [
+        ("POST", "/api/places", {"text": "   "}, "The text is empty."),
+        ("POST", "/api/sites", {"name": "x" * 81, "lon": -83, "lat": 33}, "The name is too long. It can have 80 "),
+        ("POST", "/api/sites", {"name": "x", "lon": -83, "lat": 12}, "The lat has to be at least 24"),
+        ("POST", "/api/sites/2/price", {"extras": {"outlets": 201}}, "The outlets can be 200 at most."),
+        ("POST", "/api/sites/2/price", {"extras": {"outlets": "two"}}, "The outlets cannot be read: input should"),
+        ("POST", "/api/sites/2/price", {"extras": {"flags": 1}}, "The flags cannot be read: extra inputs"),
+    ],
+)
+def test_a_value_that_does_not_fit_is_refused_in_words(
+    desk: Desk, method: str, path: str, body: dict[str, Any], words: str
+) -> None:
+    refused = desk.client.request(method, path, json=body)
+    assert (refused.status_code, refused.json()["code"]) == (422, "invalid")
+    assert refused.json()["message"].startswith(words)
+
+
+def test_an_address_or_method_that_does_not_exist_is_refused_like_everything_else(desk: Desk) -> None:
+    for method, path in (("GET", "/api/nothing"), ("POST", "/api/nothing"), ("DELETE", "/api/sites/1")):
+        refused = desk.client.request(method, path)
+        assert refused.status_code in (404, 405)
+        assert set(refused.json()) >= {"code", "message"}
+
+
+def test_a_browser_that_leaves_while_a_page_is_on_its_way_is_not_a_server_error(tmp_path: Path) -> None:
+    (tmp_path / "index.html").write_text("<!doctype html>")
+    app = create_app(Settings(data_dir=tmp_path, office_password=PASSWORD), web=tmp_path)
+    scope = {
+        "type": "http",
+        "asgi": {"version": "3.0", "spec_version": "2.3"},
+        "http_version": "1.1",
+        "method": "GET",
+        "scheme": "http",
+        "path": "/",
+        "raw_path": b"/",
+        "query_string": b"",
+        "headers": [(b"host", b"testserver")],
+        "server": ("testserver", 80),
+        "client": ("192.0.2.1", 1),
+    }
+
+    async def receive() -> dict[str, Any]:
+        return {"type": "http.disconnect"}
+
+    async def send(_: Any) -> None:
+        return
+
+    asyncio.run(app(scope, receive, send))
 
 
 # ---- a new site
@@ -278,3 +356,9 @@ def test_a_site_with_wrong_input_is_not_made(desk: Desk, change: dict[str, Any])
     body = {"name": "Test pad", "place": "", "lon": OCONEE.lon, "lat": OCONEE.lat, **change}
     assert desk.client.post("/api/sites", json=body).status_code == 422
     assert len(desk.client.get("/api/sites").json()) == 2
+
+
+def test_the_screens_name_the_same_firm_and_time_zone_as_the_server() -> None:
+    screens = (Path(__file__).parent.parent / "web/src/desk/business.ts").read_text(encoding="utf-8")
+    assert f"NAME = '{business.NAME}'" in screens
+    assert f"TIME_ZONE = '{business.TIME_ZONE}'" in screens

@@ -6,7 +6,7 @@ which way water crosses a line. So the request names the sources it accepts (cel
 ground without them comes back empty, which the measuring step treats as missing.
 
 Requests are aligned to whole meters of the UTM grid the data is made on, so cells arrive as they were
-published and are not resampled.
+published and not as new ones worked out between them.
 """
 
 import json
@@ -14,6 +14,7 @@ import math
 from collections.abc import Callable
 from dataclasses import asdict, dataclass, replace
 from datetime import UTC, date, datetime
+from threading import Lock
 
 import httpx2
 import numpy as np
@@ -30,6 +31,8 @@ from silt_fence_estimator.sources.http import careful_get
 SERVICE = "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer"
 SERVICE_NAME = "The USGS elevation service"
 CREDIT = "U.S. Geological Survey, 3D Elevation Program (3DEP), 1 m bare-earth elevation"
+# What USGS asks to be printed wherever its data go out again: on a quote, for instance.
+CITATION = "Map services and data available from U.S. Geological Survey, National Geospatial Program."
 LICENSE = "Public domain (USGS)"
 NO_VALUE = -999_999
 FINEST_ACCEPTED_M = 1.0
@@ -96,6 +99,7 @@ class UsgsElevation:
     ) -> None:
         self._client = client
         self._cache = cache
+        self._turn = Lock()  # one request at a time, also when two people add a site at the same moment
         self._pause = {} if pause is None else {"pause": pause}
 
     def clip(self, lon_min: float, lat_min: float, lon_max: float, lat_max: float, margin_m: float) -> ElevationClip:
@@ -115,6 +119,10 @@ class UsgsElevation:
                 f"The ground asked for is {max(width, height):,} m across. The largest clip is {LARGEST_SIDE_M:,} m.",
                 can_retry=False,
             )
+        with self._turn:
+            return self._kept_or_fetched(epsg, box)
+
+    def _kept_or_fetched(self, epsg: int, box: tuple[int, int, int, int]) -> ElevationClip:
         key = DiskCache.key({"service": SERVICE, "epsg": epsg, "box": box, "finest": FINEST_ACCEPTED_M})
         clip = self._read_cache(key)
         if clip is not None:

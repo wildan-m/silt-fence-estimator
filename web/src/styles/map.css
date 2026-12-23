@@ -1,0 +1,366 @@
+/* The site plan. Ground in graphite, fence in orange, and what is not decided left hollow. */
+
+.plan-sheet {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--paper);
+}
+
+.ground-map {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.ground-map .map-node {
+  position: absolute;
+  inset: 0;
+}
+
+.ground-map .maplibregl-canvas:focus-visible {
+  outline-offset: -4px;
+}
+
+.ground-map.drawing .maplibregl-canvas-container.maplibregl-interactive {
+  cursor: crosshair;
+}
+
+.map-tools {
+  position: absolute;
+  top: var(--s3);
+  left: var(--s3);
+  display: flex;
+  gap: var(--s2);
+}
+
+.map-hint {
+  display: flex;
+  order: 1;
+  align-items: center;
+  min-height: 34px;
+  padding: 0 var(--s3);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.map-broken {
+  padding: var(--s6);
+}
+
+.ground-credit {
+  padding: 7px var(--s3);
+  border-top: 1px solid var(--line-strong);
+  color: var(--pencil);
+  font-size: 15px;
+}
+
+.lines {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  font-family: var(--narrow);
+}
+
+.lines path {
+  fill: none;
+  stroke-linejoin: round;
+}
+
+.lines .outside {
+  fill: var(--film);
+  fill-opacity: 0.62;
+  fill-rule: evenodd;
+}
+
+.lines .outline {
+  stroke: var(--ink);
+  stroke-width: 1.6;
+}
+
+.lines .next-side {
+  stroke: var(--ink);
+  stroke-width: 1.2;
+  stroke-dasharray: 5 4;
+}
+
+.lines .measured {
+  stroke: #ffb380;
+  stroke-width: 15;
+  stroke-opacity: 0.75;
+  stroke-linecap: butt;
+}
+
+.lines .casing {
+  stroke: var(--ink);
+  stroke-width: 10;
+}
+
+.piece .hit {
+  stroke: transparent;
+  stroke-width: 22;
+  pointer-events: stroke;
+  cursor: pointer;
+}
+
+.drawing .piece .hit {
+  pointer-events: none;
+}
+
+.piece.fence .line {
+  stroke: var(--fence);
+  stroke-width: 5;
+}
+
+.piece.fence[data-state='selected'] .line {
+  stroke-width: 6;
+}
+
+.piece.fence[data-state='hovered'] .line {
+  stroke-width: 8;
+}
+
+.piece .posts {
+  stroke: var(--fence);
+  stroke-width: 2;
+}
+
+.piece .hachures {
+  stroke: #46525a;
+  stroke-width: 1.1;
+}
+
+.piece.undecided .hollow {
+  stroke: var(--ink);
+  stroke-width: 9;
+  stroke-dasharray: 12 5;
+}
+
+.piece.undecided .line {
+  stroke: var(--paper);
+  stroke-width: 6;
+  stroke-dasharray: 9 8;
+  stroke-dashoffset: -1.5;
+}
+
+.piece.undecided[data-state] .hollow {
+  stroke-width: 12;
+}
+
+.piece.undecided[data-state] .casing {
+  display: none;
+}
+
+.piece.none .line {
+  stroke: transparent;
+}
+
+.piece.none[data-state='hovered'] .line {
+  stroke: var(--line-strong);
+  stroke-width: 6;
+}
+
+.piece.none[data-state='selected'] .line {
+  stroke: var(--paper);
+  stroke-width: 6;
+}
+
+.gather {
+  pointer-events: auto;
+}
+
+.lines .gather path {
+  fill: var(--paper);
+  stroke: var(--ink);
+  stroke-width: 1.8;
+}
+
+.lines .tie {
+  stroke: var(--ink);
+  stroke-width: 1.2;
+}
+
+.flag {
+  pointer-events: auto;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.drawing .flag {
+  pointer-events: none;
+}
+
+.flag text {
+  text-anchor: middle;
+}
+
+.flag-number {
+  fill: var(--fence);
+}
+
+.flag-words {
+  fill: var(--paper);
+  stroke: var(--fence);
+  stroke-width: 1.4;
+}
+
+.flag.undecided .flag-number {
+  fill: var(--ink);
+}
+
+.flag.undecided .flag-number-text {
+  fill: var(--paper);
+}
+
+.flag.undecided .flag-words {
+  stroke: var(--ink);
+}
+
+.handle {
+  fill: var(--paper);
+  stroke: var(--ink);
+  stroke-width: 3;
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+}
+
+.handle:hover {
+  fill: var(--ink);
+}
+
+.handle:active {
+  cursor: grabbing;
+}
+
+.dot {
+  fill: var(--paper);
+  stroke: var(--ink);
+  stroke-width: 2.5;
+}
+
+.lines .draft {
+  stroke: var(--fence);
+  stroke-width: 6;
+  stroke-opacity: 0.65;
+}
+
+.draft-feet {
+  font-size: 18px;
+  font-weight: 600;
+  paint-order: stroke;
+  stroke: var(--paper);
+  stroke-width: 4;
+}
+
+.fault-mark circle {
+  fill: none;
+  stroke: var(--wrong);
+  stroke-width: 2.5;
+}
+
+.lines .fault-mark path {
+  stroke: var(--wrong);
+  stroke-width: 2.5;
+}
+
+.north text,
+.scale text {
+  fill: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+  text-anchor: middle;
+}
+
+.lines .north path {
+  stroke: var(--ink);
+  stroke-width: 1.2;
+}
+
+.lines .north-dark {
+  fill: var(--ink);
+}
+
+.lines .north-light {
+  fill: var(--paper);
+}
+
+.scale-back {
+  fill: var(--paper);
+  fill-opacity: 0.82;
+}
+
+.scale-dark {
+  fill: var(--ink);
+  stroke: var(--ink);
+}
+
+.scale-light {
+  fill: var(--paper);
+  stroke: var(--ink);
+}
+
+/* The title block at the foot of a sheet */
+
+.title-block {
+  display: flex;
+  align-items: stretch;
+  border-top: 1.5px solid var(--ink);
+  background: var(--paper);
+  font-family: var(--narrow);
+}
+
+.title-name {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 190px;
+  padding: var(--s2) var(--s4);
+}
+
+.title-name h1 {
+  font-size: 22px;
+}
+
+.title-name span {
+  color: var(--pencil);
+  font-size: 16px;
+}
+
+.title-block dl {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+}
+
+.title-block dl > div {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: var(--s2) var(--s3);
+  border-left: 1px solid var(--line-strong);
+}
+
+.title-block dt {
+  color: var(--pencil);
+  font-size: 15px;
+  line-height: 1.2;
+}
+
+.title-block dd {
+  font-weight: 500;
+  font-size: 17px;
+  line-height: 1.2;
+}
+
+.title-block .title-ground {
+  flex: 1;
+}
+
+.title-ground dd {
+  font-weight: 400;
+  font-size: 15px;
+}
