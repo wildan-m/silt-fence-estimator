@@ -1,4 +1,4 @@
-"""Walks an outline in one-centimetre steps and applies the definition straight to the formula of the ground.
+"""Walks an outline in one-centimeter steps and applies the definition straight to the formula of the ground.
 
 This is the second opinion on the formulas in control.py, and the source of the right answers for the tuning
 sites, whose shapes are too irregular to be worked out by hand. It reads the formula, never a raster, and it
@@ -56,7 +56,7 @@ def walk(
 
 
 def stretches(at_m: Heights, step_m: Heights, holds: NDArray[np.bool_]) -> list[tuple[float, float]]:
-    """Where a yes-or-no answer along a ring is yes, as from-to pairs in metres."""
+    """Where a yes-or-no answer along a ring is yes, as from-to pairs in meters."""
     padded = np.concatenate([[False], holds, [False]])
     begins = np.flatnonzero(padded[1:] & ~padded[:-1])
     ends = np.flatnonzero(~padded[1:] & padded[:-1]) - 1

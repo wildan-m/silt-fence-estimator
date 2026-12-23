@@ -53,7 +53,7 @@ def _crest_line(u: Heights, v: Heights) -> Heights:
 
 
 def _bank(u: Heights, v: Heights) -> Heights:
-    """A gentle pad whose lower edge breaks into a 25 per cent bank just outside the line."""
+    """A gentle pad whose lower edge breaks into a 25 percent bank just outside the line."""
     return 100 + 0.012 * v + 0.004 * u + 0.25 * np.minimum(v + 41, 0)
 
 

@@ -3,15 +3,15 @@
 Stations flip back and forth where the ground is close to a rule. To join them, every way of cutting a ring into
 fence, no fence and undecided is given a price, and the cheapest one is taken:
 
-* a metre called fence although water does not leave there costs its certainty, up to `most_certainty`, and the
+* a meter called fence although water does not leave there costs its certainty, up to `most_certainty`, and the
   other way round;
 * going from fence to no fence, or back, costs `change_costs`; going into or out of undecided costs
   `doubt_change_costs`;
-* an undecided metre costs little where the station itself was unsure, and more the clearer the station was;
-* a metre of lost ground called anything but undecided costs `most_certainty`, a flat one `flat_costs`.
+* an undecided meter costs little where the station itself was unsure, and more the clearer the station was;
+* a meter of lost ground called anything but undecided costs `most_certainty`, a flat one `flat_costs`.
 
 So a clear stretch of the other answer survives from `shortest_clear_run_m` on, and a doubtful one has to be
-longer. Joining never hides anything: a run remembers how many metres in it were read differently, and how many
+longer. Joining never hides anything: a run remembers how many meters in it were read differently, and how many
 of those could not be read at all.
 """
 
@@ -53,9 +53,9 @@ class MeasuredStretch:
     decision: Decision
     way: Way
     why: Why
-    falls_out: float  # mean fall off the site, metres per metre
+    falls_out: float  # mean fall off the site, meters per meter
     falls_along: float  # mean fall along the line, clockwise
-    certainty: float  # mean chance, metre by metre, that this answer is the right one
+    certainty: float  # mean chance, meter by meter, that this answer is the right one
     read_otherwise_m: float
     unread_inside_m: float  # the part of that which could not be read at all
     above_m: float  # height of what stands there, when that is the reason

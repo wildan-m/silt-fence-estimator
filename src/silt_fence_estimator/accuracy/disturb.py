@@ -25,7 +25,7 @@ LEVELS = {
     "noise": (
         f"Every cell moved up or down at random, {NOISE_M * 100:.0f} cm RMS. Half the variance changes from cell "
         f"to cell, half rolls over about {NOISE_ROLL_M:.0f} m. USGS accepts 10 cm for a whole survey and 6 cm "
-        "between neighbours on a smooth surface."
+        "between neighbors on a smooth surface."
     ),
     "gaps": (
         f"Round holes {2 * GAP_RADIUS_M[0]:.0f} to {2 * GAP_RADIUS_M[1]:.0f} m across with no value, together "
@@ -51,7 +51,7 @@ def disturbed(heights: Heights, condition: str, seed: int, cell_m: float = 1.0) 
         result = _spikes(result, generator, cell_m)
     if condition in ("gaps", "all"):
         result[_gaps(heights.shape, generator, cell_m)] = np.nan
-    # Whole millimetres, so that the last bits of a random number never matter between two machines.
+    # Whole millimeters, so that the last bits of a random number never matter between two machines.
     return np.asarray(np.round(result, 3))
 
 

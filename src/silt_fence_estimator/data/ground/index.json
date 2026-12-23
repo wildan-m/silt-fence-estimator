@@ -4,7 +4,7 @@
   "empty_share": 0.0,
   "epsg": 26916,
   "fetched_on": "2026-12-22",
-  "licence": "Public domain (USGS)",
+  "license": "Public domain (USGS)",
   "place": "Road corridor, Clay County, Alabama",
   "source": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer",
   "surveys": [
@@ -22,7 +22,7 @@
   "empty_share": 0.0,
   "epsg": 26916,
   "fetched_on": "2026-12-22",
-  "licence": "Public domain (USGS)",
+  "license": "Public domain (USGS)",
   "place": "Pine uplands, Santa Rosa County, Florida",
   "source": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer",
   "surveys": [
@@ -40,7 +40,7 @@
   "empty_share": 0.0,
   "epsg": 26917,
   "fetched_on": "2026-12-22",
-  "licence": "Public domain (USGS)",
+  "license": "Public domain (USGS)",
   "place": "Interstate frontage, Greene County, Georgia",
   "source": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer",
   "surveys": [
@@ -58,7 +58,7 @@
   "empty_share": 0.0,
   "epsg": 26917,
   "fetched_on": "2026-12-22",
-  "licence": "Public domain (USGS)",
+  "license": "Public domain (USGS)",
   "place": "River bluff, Greene County, Georgia",
   "source": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer",
   "surveys": [
@@ -83,7 +83,7 @@
   "empty_share": 0.0,
   "epsg": 26917,
   "fetched_on": "2026-12-22",
-  "licence": "Public domain (USGS)",
+  "license": "Public domain (USGS)",
   "place": "Reservoir shore, Lincoln County, Georgia",
   "source": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer",
   "surveys": [
@@ -108,7 +108,7 @@
   "empty_share": 0.0,
   "epsg": 26917,
   "fetched_on": "2026-12-22",
-  "licence": "Public domain (USGS)",
+  "license": "Public domain (USGS)",
   "place": "Flatwoods, Ware County, Georgia",
   "source": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer",
   "surveys": [
@@ -126,7 +126,7 @@
   "empty_share": 0.0,
   "epsg": 26917,
   "fetched_on": "2026-12-22",
-  "licence": "Public domain (USGS)",
+  "license": "Public domain (USGS)",
   "place": "Mountain slope, Burke County, North Carolina",
   "source": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer",
   "surveys": [
@@ -151,7 +151,7 @@
   "empty_share": 0.0,
   "epsg": 26917,
   "fetched_on": "2026-12-22",
-  "licence": "Public domain (USGS)",
+  "license": "Public domain (USGS)",
   "place": "Sandhills, Chesterfield County, South Carolina",
   "source": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer",
   "surveys": [
@@ -169,7 +169,7 @@
   "empty_share": 0.0,
   "epsg": 26917,
   "fetched_on": "2026-12-22",
-  "licence": "Public domain (USGS)",
+  "license": "Public domain (USGS)",
   "place": "Upper Coastal Plain, Sumter County, South Carolina",
   "source": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer",
   "surveys": [
@@ -194,7 +194,7 @@
   "empty_share": 0.0,
   "epsg": 26916,
   "fetched_on": "2026-12-22",
-  "licence": "Public domain (USGS)",
+  "license": "Public domain (USGS)",
   "place": "Cumberland Plateau, Marion County, Tennessee",
   "source": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer",
   "surveys": [
@@ -226,7 +226,7 @@
   "empty_share": 0.0,
   "epsg": 26916,
   "fetched_on": "2026-12-22",
-  "licence": "Public domain (USGS)",
+  "license": "Public domain (USGS)",
   "place": "Coastal Plain corridor, Escambia County, Alabama",
   "source": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer",
   "surveys": [
@@ -258,7 +258,7 @@
   "empty_share": 0.0,
   "epsg": 26916,
   "fetched_on": "2026-12-22",
-  "licence": "Public domain (USGS)",
+  "license": "Public domain (USGS)",
   "place": "Blue Ridge foothills, Gilmer County, Georgia",
   "source": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer",
   "surveys": [
@@ -276,7 +276,7 @@
   "empty_share": 0.0,
   "epsg": 26917,
   "fetched_on": "2026-12-22",
-  "licence": "Public domain (USGS)",
+  "license": "Public domain (USGS)",
   "place": "Piedmont, Jones County, Georgia",
   "source": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer",
   "surveys": [
@@ -294,7 +294,7 @@
   "empty_share": 0.0,
   "epsg": 26917,
   "fetched_on": "2026-12-22",
-  "licence": "Public domain (USGS)",
+  "license": "Public domain (USGS)",
   "place": "Lower Coastal Plain, Berkeley County, South Carolina",
   "source": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer",
   "surveys": [
@@ -312,7 +312,7 @@
   "empty_share": 0.0,
   "epsg": 26917,
   "fetched_on": "2026-12-22",
-  "licence": "Public domain (USGS)",
+  "license": "Public domain (USGS)",
   "place": "Piedmont forest, Newberry County, South Carolina",
   "source": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer",
   "surveys": [
@@ -337,7 +337,7 @@
   "empty_share": 0.0,
   "epsg": 26916,
   "fetched_on": "2026-12-22",
-  "licence": "Public domain (USGS)",
+  "license": "Public domain (USGS)",
   "place": "Dissected uplands, Henderson County, Tennessee",
   "source": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer",
   "surveys": [

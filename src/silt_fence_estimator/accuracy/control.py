@@ -3,17 +3,17 @@
 Nothing in this file calls the measuring code. Each site states its outline, a formula for its ground, and
 the stretches where water leaves, worked out by hand from the two. The formulas are written out so that a
 reader with a pencil can check them, and tests/test_control_sites.py checks them a second way by walking
-each outline in one-centimetre steps over the formula of the ground.
+each outline in one-centimeter steps over the formula of the ground.
 
 The definition everybody works to, here and in the measuring code (see docs/method.md):
 
 * water LEAVES where the ground just inside the line falls toward it, and the flow meets the line at
   10 degrees or more;
 * below 10 degrees the water runs ALONG the line, and no fence is counted;
-* ground that falls less than 0.6 per cent in every direction is FLAT, and the only right answer there is
+* ground that falls less than 0.6 percent in every direction is FLAT, and the only right answer there is
   "cannot tell".
 
-Lengths are metres along a ring, measured clockwise from its first corner. Each site has its own axes:
+Lengths are meters along a ring, measured clockwise from its first corner. Each site has its own axes:
 u to the right and v up the page. The site is then turned by `turned_deg`, so that nothing lines up with the
 rows and columns of the raster by luck.
 """
@@ -35,7 +35,7 @@ _MEETS = math.radians(RUNS_ALONG_BELOW_DEG)
 
 @dataclass(frozen=True)
 class Stretch:
-    """Part of a ring, in metres from its first corner. `to_m` may be past the end of the ring."""
+    """Part of a ring, in meters from its first corner. `to_m` may be past the end of the ring."""
 
     ring: int
     from_m: float
@@ -160,10 +160,10 @@ _SADDLE_TURN_DEG = 20.0
 
 
 def _saddle_side(distance: float, facing_deg: float, start: float, end: float) -> tuple[float, float] | None:
-    """Where water leaves over one straight side of a saddle, in metres along that side's own line.
+    """Where water leaves over one straight side of a saddle, in meters along that side's own line.
 
     On z = k (u^2 - v^2) / 2 the flow at (u, v) is k (-u, v). Take a side that lies `distance` from the middle
-    of the saddle and faces `facing_deg` (its outward direction, counted anticlockwise from u). A point t metres
+    of the saddle and faces `facing_deg` (its outward direction, counted counterclockwise from u). A point t meters
     along it, clockwise from the foot of the perpendicular, sits at the angle b = atan(t / distance) from that
     perpendicular. Writing the flow in those terms, it meets the side at an angle A with
 
@@ -318,7 +318,7 @@ def _dome() -> ControlSite:
     def ground(u: Heights, v: Heights) -> Heights:
         return 100.0 - bend * (u * u + v * v) / 2
 
-    # On a dome the flow points straight away from the top. A side that passes d metres from the top is met at
+    # On a dome the flow points straight away from the top. A side that passes d meters from the top is met at
     # the angle A with tan A = d / t, so it is met at 10 degrees or more within t = d / tan(10) of the foot.
     reach = near / math.tan(_MEETS)
     return ControlSite(

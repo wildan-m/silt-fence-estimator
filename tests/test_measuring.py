@@ -204,7 +204,7 @@ def test_reasons_are_never_plain_text() -> None:
 
 
 def _prices(answers: str, sure: float = 3.0) -> Array:
-    """One metre per letter: f is fence, n is no fence, ? cannot be read."""
+    """One meter per letter: f is fence, n is no fence, ? cannot be read."""
     table = {"n": (0.0, sure, 1.3), "f": (sure, 0.0, 1.3), "?": (3.0, 3.0, 0.0)}
     return np.array([table[letter] for letter in answers])
 
@@ -214,7 +214,7 @@ def _prices(answers: str, sure: float = 3.0) -> Array:
     [
         ("n" * 30 + "f" * 4 + "n" * 30, "n" * 64),  # a clear flip under 5 m goes
         ("n" * 30 + "f" * 6 + "n" * 30, "n" * 30 + "f" * 6 + "n" * 30),  # from 5 m on it stays
-        ("f" * 30 + "??" + "f" * 30, "f" * 62),  # a gap of two metres is read across
+        ("f" * 30 + "??" + "f" * 30, "f" * 62),  # a gap of two meters is read across
         ("f" * 30 + "?" * 5 + "f" * 30, "f" * 30 + "?" * 5 + "f" * 30),  # one of five is not
         ("f" * 10 + "n" * 40 + "f" * 10, "f" * 10 + "n" * 40 + "f" * 10),  # a run over the first corner is one run
     ],

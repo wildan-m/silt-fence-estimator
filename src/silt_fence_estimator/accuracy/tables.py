@@ -59,7 +59,7 @@ class RealRow:
     undecided_ft: int
     both_ft: int  # both methods call these feet fence
     outline_ft: int
-    water_fenced: int  # per cent of the site's own runoff that crosses the line inside a fence run
+    water_fenced: int  # percent of the site's own runoff that crosses the line inside a fence run
     water_undecided: int
     note: str
 
@@ -127,7 +127,7 @@ def _ft(length_m: float) -> int:
 
 # ---- one job each, so that they can run side by side. Sites travel by key.
 
-Votes = list[tuple[int, float, float]]  # confidence band, metres, metres that were right
+Votes = list[tuple[int, float, float]]  # confidence band, meters, meters that were right
 
 
 def _control_job(job: tuple[str, str, int]) -> tuple[Score, Votes, float | None, float, float]:

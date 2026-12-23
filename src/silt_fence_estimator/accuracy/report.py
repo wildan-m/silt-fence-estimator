@@ -125,7 +125,7 @@ def render(report: Report) -> str:
         "## Control sites",
         "Twelve outlines on ground given by a formula, so the right answer follows from geometry. The formulas and "
         "the hand-worked answers are in `src/silt_fence_estimator/accuracy/control.py`. A test walks every outline in "
-        "one-centimetre steps as a second check on the hand-worked figures.",
+        "one-centimeter steps as a second check on the hand-worked figures.",
     ]
     for condition in CONDITIONS:
         t = totals(report.control[condition])
@@ -140,7 +140,7 @@ def render(report: Report) -> str:
                     "Right answer ft",
                     "Measured ft",
                     "Difference ft",
-                    "Per cent",
+                    "Percent",
                     "Undecided ft",
                     "Missed ft",
                     "Extra ft",
@@ -164,7 +164,7 @@ def render(report: Report) -> str:
                 "Second method ft",
                 "Measured ft",
                 "Difference ft",
-                "Per cent",
+                "Percent",
                 "Undecided ft",
                 "Same feet",
                 "Runoff through the runs",
@@ -206,7 +206,7 @@ def render(report: Report) -> str:
             "lrr",
         ),
         "## Projection error",
-        "The maths is done on a flat plane centred on the site, and lengths are taken on the ellipsoid. This is the "
+        "The maths is done on a flat plane centered on the site, and lengths are taken on the ellipsoid. This is the "
         "largest difference between the two over the four sides of a square, for a small site and for the largest "
         "one allowed, with the raster's own UTM grid beside it.",
         _table(

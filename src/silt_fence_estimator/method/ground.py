@@ -19,10 +19,10 @@ Mask = NDArray[np.bool_]
 
 @dataclass(frozen=True)
 class Ground:
-    heights: Array  # metres, NaN where the survey has no value
+    heights: Array  # meters, NaN where the survey has no value
     set_aside: Mask  # cells with a value that is not the ground: trees, buildings, pits
-    above: Array  # how far each cell stands above the ground around it, metres
-    x: Array  # cell centres in the site plane
+    above: Array  # how far each cell stands above the ground around it, meters
+    x: Array  # cell centers in the site plane
     y: Array
     epsg: int
     west: float
@@ -35,7 +35,7 @@ class Ground:
         return np.asarray(~np.isnan(self.heights) & ~self.set_aside)
 
     def cell_of(self, lon: Array, lat: Array) -> tuple[Array, Array]:
-        """Row and column of a position, counted in cells, with 0.0 at the centre of the first."""
+        """Row and column of a position, counted in cells, with 0.0 at the center of the first."""
         east, north = grid_projection(self.epsg)(lon, lat)
         column = (np.asarray(east) - self.west) / self.cell_m - 0.5
         row = (self.north - np.asarray(north)) / self.cell_m - 0.5
@@ -43,7 +43,7 @@ class Ground:
 
 
 def read_geotiff(content: bytes) -> tuple[Array, int, float, float, float]:
-    """Heights in metres, the EPSG code, the west and north edges and the cell size."""
+    """Heights in meters, the EPSG code, the west and north edges and the cell size."""
     with MemoryFile(content) as memory, memory.open() as raster:
         if raster.crs is None or raster.crs.to_epsg() is None:
             raise ValueError("the elevation file does not say which grid it is on")
@@ -77,7 +77,7 @@ def ground_from_heights(
 def _not_ground(heights: Array, cell_m: float, rules: Rules) -> tuple[Mask, Array]:
     """Mark what stands on the ground, by the shape of it: narrow, and steeper-sided than graded earth.
 
-    For each width up to `object_width_m`, everything narrower than that is shaved off the surface (a grey
+    For each width up to `object_width_m`, everything narrower than that is shaved off the surface (a gray
     opening) and compared with what was there. A thing that rises more than `object_step_m` plus
     `object_side_slope` times half its width has sides steeper than 2 to 1 and is not graded ground. The same
     test upside down, on small widths only, finds pits: single low readings, open manholes.

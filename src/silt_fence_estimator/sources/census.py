@@ -8,7 +8,7 @@ import json
 from collections.abc import Callable
 from dataclasses import asdict, dataclass
 
-import httpx
+import httpx2
 
 from silt_fence_estimator.sources.cache import DiskCache
 from silt_fence_estimator.sources.errors import SourceError
@@ -17,7 +17,7 @@ from silt_fence_estimator.sources.http import careful_get
 SERVICE = "https://geocoding.geo.census.gov/geocoder/locations/onelineaddress"
 SERVICE_NAME = "The Census geocoder"
 BENCHMARK = "Public_AR_Current"
-TIMEOUT = httpx.Timeout(30.0, connect=10.0)
+TIMEOUT = httpx2.Timeout(30.0, connect=10.0)
 LONGEST_ADDRESS = 200
 
 
@@ -31,7 +31,7 @@ class AddressMatch:
 class CensusGeocoder:
     def __init__(
         self,
-        client: httpx.Client,
+        client: httpx2.Client,
         cache: DiskCache,
         *,
         pause: Callable[[float], None] | None = None,

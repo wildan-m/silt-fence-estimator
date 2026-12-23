@@ -11,12 +11,12 @@ import time
 from dataclasses import asdict
 from pathlib import Path
 
-import httpx
+import httpx2
 
 from silt_fence_estimator.accuracy.real import CLIP_MARGIN_M, REPORTED, TUNING
 from silt_fence_estimator.sources import DiskCache, SourceError, UsgsElevation
 from silt_fence_estimator.sources.http import USER_AGENT
-from silt_fence_estimator.sources.usgs import CREDIT, LICENCE, SERVICE
+from silt_fence_estimator.sources.usgs import CREDIT, LICENSE, SERVICE
 
 GROUND = Path(__file__).parents[1] / "src/silt_fence_estimator/data/ground"
 PAUSE_S = 4
@@ -29,7 +29,7 @@ def main() -> int:
     cache, wanted = DiskCache(Path(sys.argv[1])), set(sys.argv[2:])
     index_file = GROUND / "index.json"
     index = json.loads(index_file.read_text()) if index_file.exists() else {}
-    with httpx.Client(headers={"User-Agent": USER_AGENT}) as client:
+    with httpx2.Client(headers={"User-Agent": USER_AGENT}) as client:
         usgs = UsgsElevation(client, cache)
         for site in (*REPORTED, *TUNING):
             if (wanted and site.key not in wanted) or (not wanted and site.key in index):
@@ -47,7 +47,7 @@ def main() -> int:
                 "epsg": clip.epsg,
                 "source": SERVICE,
                 "credit": CREDIT,
-                "licence": LICENCE,
+                "license": LICENSE,
                 "fetched_on": clip.fetched_on,
                 "surveys": [asdict(survey) for survey in clip.surveys],
                 "empty_share": clip.empty_share,

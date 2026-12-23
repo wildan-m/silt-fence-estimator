@@ -1,7 +1,7 @@
 """Fictional site outlines laid over real USGS ground.
 
-The outlines were drawn as plain shapes in metres around a point, before the ground under them was looked at,
-and they follow no real property line. The ground is in data/ground, with its source, dates and licence in
+The outlines were drawn as plain shapes in meters around a point, before the ground under them was looked at,
+and they follow no real property line. The ground is in data/ground, with its source, dates and license in
 data/ground/index.json. `tools/fetch_ground.py` fetches it again.
 
 REPORTED sites appear in docs/accuracy.md. TUNING sites were used to choose thresholds and are never reported
@@ -52,16 +52,16 @@ class RealSite:
 
 
 def ground_index() -> dict[str, dict[str, object]]:
-    """Source, survey dates and licence of every committed clip."""
+    """Source, survey dates and license of every committed clip."""
     index: dict[str, dict[str, object]] = json.loads((GROUND / "index.json").read_text(encoding="utf-8"))
     return index
 
 
-def _arc(radius: float, from_deg: float, to_deg: float, step_deg: float, centre: Point = (0.0, 0.0)) -> Ring:
+def _arc(radius: float, from_deg: float, to_deg: float, step_deg: float, center: Point = (0.0, 0.0)) -> Ring:
     """Points along an arc, clockwise from one bearing to another (0 is right, 90 is up)."""
     count = round((from_deg - to_deg) / step_deg)
     angles = [math.radians(from_deg - i * step_deg) for i in range(count + 1)]
-    return tuple((centre[0] + radius * math.cos(a), centre[1] + radius * math.sin(a)) for a in angles)
+    return tuple((center[0] + radius * math.cos(a), center[1] + radius * math.sin(a)) for a in angles)
 
 
 REPORTED: tuple[RealSite, ...] = (

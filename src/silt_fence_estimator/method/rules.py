@@ -33,7 +33,7 @@ class Rules:
     fold_beyond: float = 3.0
     fold_least: float = 0.03
 
-    # ---- joining stations into runs: what a wrong metre, a change and a doubt cost
+    # ---- joining stations into runs: what a wrong meter, a change and a doubt cost
     most_certainty: float = 3.0
     change_costs: float = 7.5
     doubt_change_costs: float = 4.0

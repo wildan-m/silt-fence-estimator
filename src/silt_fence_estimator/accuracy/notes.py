@@ -37,7 +37,7 @@ NOTES: dict[str, str] = {
         "It is narrower than the shortest run, so no run covers it. The desk marks it as a place where water gathers."
     ),
     "real/sc-wateree": (
-        "Farm ground with about one per cent of fall. The two agree on the west side, where it breaks to a creek. "
+        "Farm ground with about one percent of fall. The two agree on the west side, where it breaks to a creek. "
         "Elsewhere each calls short pieces that the other does not, and this method leaves the flattest ones open."
     ),
     "real/ga-satilla": (
@@ -57,7 +57,7 @@ NOTES: dict[str, str] = {
         "down on different sides of it."
     ),
     "real/fl-blackwater": (
-        "The east and south sides fall one per cent or less and the readings contradict each other. The second method "
+        "The east and south sides fall one percent or less and the readings contradict each other. The second method "
         "answers there regardless. Most of the site's water leaves in one of the undecided stretches."
     ),
     "real/ga-reservoir": (

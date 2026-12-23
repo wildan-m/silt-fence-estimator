@@ -16,7 +16,7 @@ from defusedxml import ElementTree
 from defusedxml.common import DefusedXmlException
 
 from silt_fence_estimator.method.plane import LonLat, SitePlane, geodesic_m
-from silt_fence_estimator.units import SQUARE_METRES_PER_ACRE, feet
+from silt_fence_estimator.units import SQUARE_METERS_PER_ACRE, feet
 
 SMALLEST_SITE_SQFT = 2_500
 SMALLEST_HOLE_SQFT = 400
@@ -51,7 +51,7 @@ class Boundary:
 
     @property
     def acres(self) -> float:
-        return self.area_m2 / SQUARE_METRES_PER_ACRE
+        return self.area_m2 / SQUARE_METERS_PER_ACRE
 
     @property
     def bounds(self) -> tuple[float, float, float, float]:
@@ -60,7 +60,7 @@ class Boundary:
         return min(lons), min(lats), max(lons), max(lats)
 
     def geojson(self) -> dict[str, Any]:
-        """A GeoJSON polygon with the ring directions the standard asks for: outside anticlockwise."""
+        """A GeoJSON polygon with the ring directions the standard asks for: outside counterclockwise."""
         rings = []
         for number, ring in enumerate(self.rings):
             points = [list(point) for point in ring]
@@ -211,7 +211,7 @@ def check(rings: Sequence[Sequence[LonLat]]) -> Boundary:
     if area_sqft < SMALLEST_SITE_SQFT:
         raise BoundaryError(
             "tiny",
-            f"The outline holds {area_sqft:,.0f} sq ft. The ground data has one height per square metre, so the "
+            f"The outline holds {area_sqft:,.0f} sq ft. The ground data has one height per square meter, so the "
             f"smallest site it can settle is {SMALLEST_SITE_SQFT:,} sq ft.",
             closed[0][0],
         )
@@ -295,7 +295,7 @@ def _check_span(ring: Sequence[LonLat]) -> None:
         )
 
 
-Plan = np.ndarray  # corners in metres, one row each
+Plan = np.ndarray  # corners in meters, one row each
 
 
 def _flatten(plane: SitePlane, ring: Sequence[LonLat]) -> Plan:
@@ -313,7 +313,7 @@ def _side(number: int, count: int) -> str:
 
 
 def _check_crossing(plan: Plan, ring: Sequence[LonLat], number: int) -> None:
-    """Find two sides that touch without being neighbours, or neighbours that fold back over each other."""
+    """Find two sides that touch without being neighbors, or neighbors that fold back over each other."""
     count = len(plan)
     ends = np.roll(plan, -1, axis=0)
     for i in range(count):

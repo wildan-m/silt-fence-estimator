@@ -1,7 +1,7 @@
 """The flat plane the maths is done on, and the lengths that are reported.
 
-Positions come in as WGS84 longitude and latitude. Directions and distances to neighbouring cells need a flat
-plane, so each site gets its own: a transverse Mercator projection centred on the site with a scale of exactly
+Positions come in as WGS84 longitude and latitude. Directions and distances to neighboring cells need a flat
+plane, so each site gets its own: a transverse Mercator projection centered on the site with a scale of exactly
 one there. Lengths that anybody sees are not taken from that plane. They are geodesic, measured on the
 ellipsoid between the original corners.
 """
@@ -20,7 +20,7 @@ GEOD = Geod(ellps="WGS84")
 
 
 class SitePlane:
-    """Metres east and north of the middle of one site."""
+    """Meters east and north of the middle of one site."""
 
     def __init__(self, lon: float, lat: float) -> None:
         self.lon = lon
@@ -50,7 +50,7 @@ def geodesic_m(start: LonLat, end: LonLat) -> float:
 def grid_projection(epsg: int) -> Proj:
     """The projection of an elevation raster, without any shift between datums.
 
-    USGS rasters are on NAD83 and outlines are on WGS84. In the lower 48 the two differ by one to two metres,
+    USGS rasters are on NAD83 and outlines are on WGS84. In the lower 48 the two differ by one to two meters,
     and the published shift between them has an error of the same size, so PROJ applies none by default. Neither
     do we, and docs/method.md says what that means for a run.
     """

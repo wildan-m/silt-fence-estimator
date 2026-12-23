@@ -49,7 +49,7 @@ def measure(boundary: Boundary, ground: Ground, rules: Rules = RULES, progress: 
 
 
 def drained_m2(boundary: Boundary, ground: Ground, stations: Stations) -> Array:
-    """The area of the site whose water leaves at each station, in square metres. Below zero where it comes back in.
+    """The area of the site whose water leaves at each station, in square meters. Below zero where it comes back in.
 
     Only the site's own ground is counted. Water that runs onto the site from above it is not.
     """

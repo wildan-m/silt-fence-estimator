@@ -10,7 +10,7 @@ from silt_fence_estimator.method.plane import LonLat, geodesic_m
 from silt_fence_estimator.method.stations import RingLine
 
 LON, LAT = -83.2, 33.7
-EAST = 1 / (111_320 * math.cos(math.radians(LAT)))  # degrees for one metre, near enough for drawing
+EAST = 1 / (111_320 * math.cos(math.radians(LAT)))  # degrees for one meter, near enough for drawing
 NORTH = 1 / 110_950
 
 
@@ -139,7 +139,7 @@ def test_several_outlines_are_refused_with_their_number() -> None:
     assert "2 outlines" in refusal(json.dumps(data).encode()).message
 
 
-def test_a_ring_that_closes_within_half_a_metre_is_closed_for_you() -> None:
+def test_a_ring_that_closes_within_half_a_meter_is_closed_for_you() -> None:
     nearly = [*SQUARE[:-1], at(0.2, 0.1)]
     assert len(check([nearly]).rings[0]) == 4
 

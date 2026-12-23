@@ -12,10 +12,10 @@ import numpy as np
 
 from silt_fence_estimator.method.plane import Array
 from silt_fence_estimator.method.stations import RingLine, Stations
-from silt_fence_estimator.units import SQUARE_METRES_PER_ACRE
+from silt_fence_estimator.units import SQUARE_METERS_PER_ACRE
 
 WINDOW_M = 6.0
-LEAST_M2 = SQUARE_METRES_PER_ACRE / 4  # what the design rule allows for 100 ft of fence, here within 20
+LEAST_M2 = SQUARE_METERS_PER_ACRE / 4  # what the design rule allows for 100 ft of fence, here within 20
 AROUND_M = 60.0
 STANDS_OUT = 3.0  # times the average of the line around it
 APART_M = 15.0
@@ -48,7 +48,7 @@ def gathering_places(lines: Sequence[RingLine], stations: Stations, drained_m2: 
 
 
 def _within(values: Array, window_m: float) -> Array:
-    """Sum over a window centred on each station, round the ring. Stations are a metre apart, near enough."""
+    """Sum over a window centered on each station, round the ring. Stations are a meter apart, near enough."""
     count = len(values)
     half = min(round(window_m / 2), (count - 1) // 2)
     near = (np.arange(count)[:, None] + np.arange(-half, half + 1)) % count

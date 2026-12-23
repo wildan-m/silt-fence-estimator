@@ -10,12 +10,11 @@ dependencies = [
     "contourpy==1.4.0",
     "defusedxml==0.7.1",
     "fastapi==0.168.4",
-    "httpx==0.29.0",
+    "httpx2==2.18.1",
     "numpy==2.5.5",
     "pillow==13.0.0",
     "pydantic==2.14.4",
     "pyproj==3.8.0",
-    "python-multipart==0.0.37",
     "rasterio==1.5.2",
     "reportlab==5.2.0",
     "shapely==2.2.0",
@@ -52,6 +51,7 @@ ignore = [
     "S101",    # asserts are how pytest checks things, and how mypy is told what is known
     "RUF002",  # typographic characters are checked by hand in the prose
     "PT011",
+    "N818",    # NotFound and Conflict say it without an Error at the end
 ]
 
 [tool.ruff.lint.per-file-ignores]

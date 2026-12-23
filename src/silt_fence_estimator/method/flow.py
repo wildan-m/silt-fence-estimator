@@ -5,7 +5,7 @@ uses it as a second opinion on real ground, because it finds the crossing places
 it never looks at the slope at the line, only at where the water ends up.
 
 Hollows are filled by the priority flood of Barnes, Lehman and Mulla (2014), with a tiny slope toward the
-outlet. Each cell then drains along its steepest descent, shared between the two nearest neighbours by angle
+outlet. Each cell then drains along its steepest descent, shared between the two nearest neighbors by angle
 (D-infinity, Tarboton 1997).
 """
 
@@ -23,8 +23,8 @@ from silt_fence_estimator.method.stations import Stations
 
 SMOOTH_CELLS = 5
 TILT_M = 1e-5  # added per cell across a filled hollow, so that it still drains to its outlet
-NEIGHBOURS = ((-1, -1), (-1, 0), (-1, 1), (0, -1), (0, 1), (1, -1), (1, 0), (1, 1))
-# The eight triangles around a cell, each as its straight neighbour and its diagonal one.
+NEIGHBORS = ((-1, -1), (-1, 0), (-1, 1), (0, -1), (0, 1), (1, -1), (1, 0), (1, 1))
+# The eight triangles around a cell, each as its straight neighbor and its diagonal one.
 FACETS = np.array(
     [
         ((0, 1), (-1, 1)),
@@ -145,7 +145,7 @@ def fill_hollows(surface: Array) -> Array:
     heapq.heapify(queue)
     while queue:
         height, row, column = heapq.heappop(queue)
-        for down, right in NEIGHBOURS:
+        for down, right in NEIGHBORS:
             r, c = row + down, column + right
             if 0 <= r < rows and 0 <= c < columns and not seen[r][c]:
                 seen[r][c] = True

@@ -33,7 +33,7 @@ class Raster:
 
 @dataclass(frozen=True)
 class Score:
-    """Feet are worked out by the report; everything here is metres."""
+    """Feet are worked out by the report; everything here is meters."""
 
     known_m: float
     measured_m: float
@@ -41,10 +41,6 @@ class Score:
     missed_m: float  # water leaves there, and the tool said no fence
     extra_m: float  # water does not leave there, and the tool said fence
     perimeter_m: float
-
-    @property
-    def difference_m(self) -> float:
-        return self.measured_m - self.known_m
 
     @property
     def wrong_m(self) -> float:
@@ -65,15 +61,15 @@ def outline_of(site: ControlSite) -> Boundary:
 
 
 def raster_of(site: ControlSite, condition: str = "clean", draw: int = 0) -> Raster:
-    """The formula of the ground read at the cell centres of a 1 m UTM raster, then disturbed."""
+    """The formula of the ground read at the cell centers of a 1 m UTM raster, then disturbed."""
     epsg = utm_zone_epsg(site.lon)
     grid = Proj(CRS.from_epsg(epsg))
     plane = Proj(proj="tmerc", lat_0=site.lat, lon_0=site.lon, k=1, ellps="WGS84", units="m")
     reach = max(math.hypot(*point) for point in site.rings[0]) + MARGIN_M
     east, north = grid(site.lon, site.lat)
     west, top, size = math.floor(east - reach), math.ceil(north + reach), 2 * math.ceil(reach) + 1
-    centres = np.arange(size) + 0.5
-    easts, norths = np.meshgrid(west + centres, top - centres)
+    centers = np.arange(size) + 0.5
+    easts, norths = np.meshgrid(west + centers, top - centers)
     lon, lat = grid(easts, norths, inverse=True)
     x, y = plane(lon, lat)
     turn = math.radians(site.turned_deg)

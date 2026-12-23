@@ -1,6 +1,6 @@
 """The right answers of the control sites, checked a second way.
 
-control.py works the answers out with formulas. accuracy/walk.py walks each outline in one-centimetre steps and
+control.py works the answers out with formulas. accuracy/walk.py walks each outline in one-centimeter steps and
 applies the definition directly to the formula of the ground. The measuring code is not involved in either.
 """
 

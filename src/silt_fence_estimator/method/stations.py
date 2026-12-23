@@ -1,4 +1,4 @@
-"""Points about a metre apart along the outline, each with the direction that leads off the site."""
+"""Points about a meter apart along the outline, each with the direction that leads off the site."""
 
 import math
 from dataclasses import dataclass
@@ -12,7 +12,7 @@ from silt_fence_estimator.method.rules import RULES, Rules
 
 @dataclass(frozen=True)
 class RingLine:
-    """One ring as a line that can be measured along: where its corners are, in geodesic metres."""
+    """One ring as a line that can be measured along: where its corners are, in geodesic meters."""
 
     number: int
     corners: tuple[LonLat, ...]

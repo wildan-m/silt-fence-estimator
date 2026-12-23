@@ -4,7 +4,7 @@ At a station a flat sheet is laid through the cells around it, by weighted least
 the line: `along` it, clockwise, and `out` off the site. The tilt of the sheet says how much the ground falls
 outward and how much it falls along the line.
 
-How widely to read is a trade. A narrow reading follows the ground closely and is thrown by a few centimetres
+How widely to read is a trade. A narrow reading follows the ground closely and is thrown by a few centimeters
 of noise; a wide one is steady and cuts the corners off a creek. So the sheet is laid at several reaches, and
 each station keeps the widest one that no narrower reading contradicts.
 
@@ -27,7 +27,7 @@ BATCH = 400
 
 @dataclass(frozen=True)
 class Slope:
-    """Metres of fall per metre at every station: outward, and clockwise along the line."""
+    """Meters of fall per meter at every station: outward, and clockwise along the line."""
 
     out: Array
     along: Array
@@ -48,7 +48,7 @@ class Reading:
     folded: Mask  # the two sides do not lie on one sheet
     lost: Array  # share of the ground lost on the worse side of the line
     lost_to_objects: Mask  # most of what is lost there is set aside, not missing
-    above: Array  # height of what stands there, metres
+    above: Array  # height of what stands there, meters
     roughness_m: float  # how far the ground scatters around the sheets, over the whole site
 
 
@@ -95,7 +95,7 @@ class _Reach:
     both: Array
     inside: Array
     outside: Array
-    spread: Array  # scatter of the cells around the common sheet, metres
+    spread: Array  # scatter of the cells around the common sheet, meters
     lost: Array  # share of the ground lost inside the line and outside it
     standing: Array  # the part of that which is set aside
     above: Array

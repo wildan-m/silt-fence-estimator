@@ -14,21 +14,21 @@ Fixed before any measuring, and the same for the control sites, the second metho
   a yard of line takes the water of six inches of slope; below that it takes next to nothing.
 - Where the ground falls toward the inside, water **enters**. The Tennessee handbook quoted below warns that fence
   on that side only holds up water running onto the site.
-- Ground that falls less than 0.6 per cent in every direction is **flat**, and the answer is "cannot tell". USGS
-  lets neighbouring heights on a smooth surface differ by 6 cm. Over the 10 m that the narrowest reading spans,
-  that is 0.6 per cent: a smaller fall may not be there at all.
+- Ground that falls less than 0.6 percent in every direction is **flat**, and the answer is "cannot tell". USGS
+  lets neighboring heights on a smooth surface differ by 6 cm. Over the 10 m that the narrowest reading spans,
+  that is 0.6 percent: a smaller fall may not be there at all.
 
 ## The steps
 
 1. **Outline.** GeoJSON or KML in WGS 84, or drawn on the map. An outline that is open, crosses itself, is under
    2,500 sq ft or over 4,000 ft across is refused, and the refusal says what is wrong and where. The ground data
-   has one height per square metre, so a smaller site cannot be settled; a larger one should be split.
-2. **Plane.** The maths is done on a transverse Mercator plane centred on the site, with a scale of one there.
+   has one height per square meter, so a smaller site cannot be settled; a larger one should be split.
+2. **Plane.** The maths is done on a transverse Mercator plane centered on the site, with a scale of one there.
    Lengths are never taken from it: they are geodesic, on the WGS 84 ellipsoid. The largest difference between the
    two on the largest allowed site is 0.005 parts per million; the table is in [accuracy.md](accuracy.md).
 3. **Ground.** The 1 m elevation raster. Nothing is filled in. Cells without a value stay without one, and cells
    that hold a tree, a building or a pit are set aside (see below).
-4. **Stations.** One about every metre along each side, never on a corner, each with the direction that leads off
+4. **Stations.** One about every meter along each side, never on a corner, each with the direction that leads off
    the site.
 5. **Slope at a station.** A flat sheet is laid through the cells around the station, weighted toward the middle
    and leaning away from cells far off the sheet. Its tilt gives the fall outward and the fall along the line. That
@@ -49,15 +49,15 @@ Every way of cutting a ring into fence, no fence and undecided has a price, and 
 
 | What | Costs |
 | --- | --- |
-| A metre given an answer its station speaks against | the room of the station, at most 3 |
+| A meter given an answer its station speaks against | the room of the station, at most 3 |
 | A change between fence and no fence | 7.5 |
 | A change into or out of undecided | 4 |
-| An undecided metre | 0.1, and half of the room above 1 |
-| A metre with no ground to read, given an answer | 3 |
-| A flat metre, given an answer | 1 |
+| An undecided meter | 0.1, and half of the room above 1 |
+| A meter with no ground to read, given an answer | 3 |
+| A flat meter, given an answer | 1 |
 
 In plain words: a clear stretch of the other answer stays a run of its own from 5 m (16 ft) on, because two changes
-at 7.5 cost as much as five clear metres. A doubtful one has to be longer. A gap of two metres in the data is read
+at 7.5 cost as much as five clear meters. A doubtful one has to be longer. A gap of two meters in the data is read
 across, one of three or more is left open.
 
 Nothing disappears in the joining. A run says how many of its feet were read otherwise and how many could not be
@@ -71,7 +71,7 @@ There are three reasons, each found by its own rule and each settled in its own 
 | --- | --- | --- |
 | No data | More than half the ground on one side of the line, within 5 m, has no value | Look at the place, or wait for newer data |
 | Something stands there | More than half is set aside: narrower than 15 m, and rising more than 0.3 m plus half its half-width above the ground around it | Look at a photo or the place, and decide from the ground beside it |
-| Flat or uneven | Falls less than 0.6 per cent, or the stations contradict each other for longer than a run | Walk the line after rain |
+| Flat or uneven | Falls less than 0.6 percent, or the stations contradict each other for longer than a run | Walk the line after rain |
 
 An undecided stretch is drawn as a hollow dashed line, listed with its reason, counted apart from the fence, and
 blocks the quote until somebody decides it.
@@ -80,7 +80,7 @@ blocks the quote until somebody decides it.
 
 The first four are reasoned and were fixed first. The rest were chosen on the tuning set, one at a time;
 [tuning.md](tuning.md) has the table. The best values lie on a broad flat top: most can be moved by half without
-changing the wrong feet by more than half a per cent.
+changing the wrong feet by more than half a percent.
 
 | Threshold | Value | Why |
 | --- | --- | --- |
@@ -115,13 +115,13 @@ changing the wrong feet by more than half a per cent.
   the line was drawn at. Runs there have a lower confidence, and it is earned: see the table in accuracy.md.
 - **Flat land.** On the Coastal Plain most of an outline can come out undecided. That is the answer the data
   allows. A crew with a level does better.
-- **Noise the method does not know about.** With 10 cm of noise, 2 to 3 per cent of the feet are wrong without
+- **Noise the method does not know about.** With 10 cm of noise, 2 to 3 percent of the feet are wrong without
   being marked. Undecided catches lost ground, not ground that is there and slightly false.
 - **Water surfaces.** USGS flattens them, so a line across a pond is undecided along its whole width.
 - **The age of the survey.** Ground graded after the survey date is not in the data. The survey years are on the
   plan and on the quote.
 - **Position.** USGS elevation is on NAD 83 and outlines are on WGS 84. In the lower 48 states the two are one to
-  two metres apart, no shift is applied, and the outline itself is rarely better. On a steep bank that is enough to
+  two meters apart, no shift is applied, and the outline itself is rarely better. On a steep bank that is enough to
   put the line on the wrong side of an edge.
 - **Water from above the site** is not counted in the area that drains to a run.
 
@@ -148,4 +148,4 @@ is for water that comes as a sheet, not as a stream, which is why gathering plac
   Clarke and McBride (2013).
 - Leaning away from outliers: Tukey's biweight. Widest reading that agrees with all narrower ones: Lepski (1990).
 - Cheapest cut of a closed ring: dynamic programming, Viterbi (1967).
-- Filling hollows: Barnes, Lehman and Mulla (2014). Sharing water between two neighbours: Tarboton (1997).
+- Filling hollows: Barnes, Lehman and Mulla (2014). Sharing water between two neighbors: Tarboton (1997).

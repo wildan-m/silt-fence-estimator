@@ -47,7 +47,7 @@ def score_one(job: tuple[str, str, int, Rules]) -> tuple[str, list[float]]:
 
 
 def totals(pool: ProcessPoolExecutor, rules: Rules) -> dict[str, tuple[float, float]]:
-    """Wrong metres as a share of the right answer, and undecided metres as a share of the outline, by condition."""
+    """Wrong meters as a share of the right answer, and undecided meters as a share of the outline, by condition."""
     jobs = [(key, c, draw, rules) for key in SITES for c in CONDITIONS for draw in range(DRAWS if c != "clean" else 1)]
     sums = {condition: np.zeros(5) for condition in CONDITIONS}
     for condition, numbers in pool.map(score_one, jobs, chunksize=4):
@@ -87,7 +87,7 @@ Written by `uv run python tools/sweep.py --write`. One threshold is moved at a t
 the {len(SITES)} tuning control sites in `src/silt_fence_estimator/accuracy/tuning_sites.py`. None of them appears in
 [accuracy.md](accuracy.md), and no reported site appears here.
 
-Each cell is wrong metres as a per cent of the metres that need fence / undecided metres as a per cent of the
+Each cell is wrong meters as a percent of the meters that need fence / undecided meters as a percent of the
 outline. Wrong counts both ways: fence where none is needed, and none where it is. `clean` is one draw,
 the other conditions are {DRAWS} draws each. Lower is better for both, and one usually buys the other.
 

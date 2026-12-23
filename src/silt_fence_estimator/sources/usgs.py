@@ -5,17 +5,17 @@ data without saying so. A 10 m surface looks smooth and convincing at 1 m, and i
 which way water crosses a line. So the request names the sources it accepts (cells of 1 m or finer), and
 ground without them comes back empty, which the measuring step treats as missing.
 
-Requests are aligned to whole metres of the UTM grid the data is made on, so cells arrive as they were
+Requests are aligned to whole meters of the UTM grid the data is made on, so cells arrive as they were
 published and are not resampled.
 """
 
 import json
 import math
 from collections.abc import Callable
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from datetime import UTC, date, datetime
 
-import httpx
+import httpx2
 import numpy as np
 import rasterio
 from pyproj import CRS, Proj
@@ -30,11 +30,11 @@ from silt_fence_estimator.sources.http import careful_get
 SERVICE = "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer"
 SERVICE_NAME = "The USGS elevation service"
 CREDIT = "U.S. Geological Survey, 3D Elevation Program (3DEP), 1 m bare-earth elevation"
-LICENCE = "Public domain (USGS)"
+LICENSE = "Public domain (USGS)"
 NO_VALUE = -999_999
 FINEST_ACCEPTED_M = 1.0
 LARGEST_SIDE_M = 2_000
-TIMEOUT = httpx.Timeout(75.0, connect=10.0)
+TIMEOUT = httpx2.Timeout(75.0, connect=10.0)
 
 # The lower 48 states. The desk works in the Southeast; the data and the projection hold for all of them.
 COVERAGE = (-125.0, 24.3, -66.5, 49.5)
@@ -42,7 +42,7 @@ COVERAGE = (-125.0, 24.3, -66.5, 49.5)
 
 @dataclass(frozen=True)
 class Survey:
-    """The lidar survey behind a clip, as the USGS catalogue describes it."""
+    """The lidar survey behind a clip, as the USGS catalog describes it."""
 
     project: str
     surveyed_from: str
@@ -53,7 +53,7 @@ class Survey:
 
 @dataclass(frozen=True)
 class ElevationClip:
-    """A square of ground: a compact GeoTIFF in centimetres, and where it came from."""
+    """A square of ground: a compact GeoTIFF in centimeters, and where it came from."""
 
     tiff: bytes
     epsg: int
@@ -67,10 +67,10 @@ def utm_zone_epsg(lon: float) -> int:
     return 26_900 + math.floor((lon + 180) / 6) + 1
 
 
-def whole_metre_box(
+def whole_meter_box(
     lon_min: float, lat_min: float, lon_max: float, lat_max: float, margin_m: float
 ) -> tuple[int, tuple[int, int, int, int]]:
-    """The UTM zone and the smallest box on whole metres that holds the area plus a margin."""
+    """The UTM zone and the smallest box on whole meters that holds the area plus a margin."""
     epsg = utm_zone_epsg((lon_min + lon_max) / 2)
     projection = Proj(CRS.from_epsg(epsg))
     lons = np.array([lon_min, lon_max, lon_max, lon_min])
@@ -89,7 +89,7 @@ class UsgsElevation:
 
     def __init__(
         self,
-        client: httpx.Client,
+        client: httpx2.Client,
         cache: DiskCache,
         *,
         pause: Callable[[float], None] | None = None,
@@ -107,7 +107,7 @@ class UsgsElevation:
                 "states, where the 1 m elevation data is.",
                 can_retry=False,
             )
-        epsg, box = whole_metre_box(lon_min, lat_min, lon_max, lat_max, margin_m)
+        epsg, box = whole_meter_box(lon_min, lat_min, lon_max, lat_max, margin_m)
         width, height = box[2] - box[0], box[3] - box[1]
         if max(width, height) > LARGEST_SIDE_M:
             raise SourceError(
@@ -116,11 +116,14 @@ class UsgsElevation:
                 can_retry=False,
             )
         key = DiskCache.key({"service": SERVICE, "epsg": epsg, "box": box, "finest": FINEST_ACCEPTED_M})
-        kept = self._read_cache(key)
-        if kept is not None:
-            return kept
-        clip = self._fetch(epsg, box)
-        self._cache.put(key, ".tif", clip.tiff)
+        clip = self._read_cache(key)
+        if clip is not None:
+            if clip.surveys:
+                return clip
+            clip = replace(clip, surveys=self._surveys(epsg, box))  # the catalog was down the first time
+        else:
+            clip = self._fetch(epsg, box)
+            self._cache.put(key, ".tif", clip.tiff)
         notes = {
             "epsg": clip.epsg,
             "fetched_on": clip.fetched_on,
@@ -232,7 +235,7 @@ class UsgsElevation:
 
 
 def _day(raw: object) -> str:
-    """The catalogue writes days as 20181127, sometimes as a bare year."""
+    """The catalog writes days as 20181127, sometimes as a bare year."""
     text = str(raw or "").strip()
     if len(text) == 8 and text.isdigit():
         try:
@@ -240,6 +243,13 @@ def _day(raw: object) -> str:
         except ValueError:
             return text
     return text
+
+
+def box_of(tiff: bytes) -> tuple[int, tuple[float, float, float, float]]:
+    """The UTM zone of a clip and its west, south, east and north edges in meters."""
+    with MemoryFile(tiff) as memory, memory.open() as raster:
+        edges = raster.bounds
+        return int(raster.crs.to_epsg()), (edges.left, edges.bottom, edges.right, edges.top)
 
 
 def _read_heights(content: bytes, box: tuple[int, int, int, int]) -> np.ndarray:
@@ -269,7 +279,7 @@ def _read_heights(content: bytes, box: tuple[int, int, int, int]) -> np.ndarray:
 
 
 def write_compact(heights: np.ndarray, epsg: int, west: float, north: float, cell: float = 1.0) -> bytes:
-    """Store heights as whole centimetres: a third of the size, and finer than the survey can tell."""
+    """Store heights as whole centimeters: a third of the size, and finer than the survey can tell."""
     whole = np.where(np.isnan(heights), NO_VALUE, np.round(heights * 100)).astype(np.int32)
     with MemoryFile() as memory:
         with memory.open(
@@ -287,5 +297,5 @@ def write_compact(heights: np.ndarray, epsg: int, west: float, north: float, cel
         ) as raster:
             raster.write(whole, 1)
             raster.scales = (0.01,)
-            raster.units = ("metre",)
+            raster.units = ("meter",)
         return bytes(memory.read())

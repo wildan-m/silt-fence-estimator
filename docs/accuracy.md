@@ -20,13 +20,13 @@ Wrong feet count both ways: fence where water does not leave, and no fence where
 
 ## Control sites
 
-Twelve outlines on ground given by a formula, so the right answer follows from geometry. The formulas and the hand-worked answers are in `src/silt_fence_estimator/accuracy/control.py`. A test walks every outline in one-centimetre steps as a second check on the hand-worked figures.
+Twelve outlines on ground given by a formula, so the right answer follows from geometry. The formulas and the hand-worked answers are in `src/silt_fence_estimator/accuracy/control.py`. A test walks every outline in one-centimeter steps as a second check on the hand-worked figures.
 
 ### Clean ground
 
 No disturbance: the formula of the ground, read at 1 m cells.
 
-| Site | Right answer ft | Measured ft | Difference ft | Per cent | Undecided ft | Missed ft | Extra ft | Note |
+| Site | Right answer ft | Measured ft | Difference ft | Percent | Undecided ft | Missed ft | Extra ft | Note |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
 | Tilted plane, square to the slope | 394 | 394 | 0 | 0.0 % | 0 | 0 | 0 |  |
 | Tilted plane, falling across a corner | 591 | 591 | 0 | 0.0 % | 0 | 0 | 0 |  |
@@ -45,9 +45,9 @@ All twelve: 0.0 % wrong, 2.8 % of the outline undecided.
 
 ### With noise
 
-Every cell moved up or down at random, 10 cm RMS. Half the variance changes from cell to cell, half rolls over about 8 m. USGS accepts 10 cm for a whole survey and 6 cm between neighbours on a smooth surface. Each figure is the mean of 3 random draws.
+Every cell moved up or down at random, 10 cm RMS. Half the variance changes from cell to cell, half rolls over about 8 m. USGS accepts 10 cm for a whole survey and 6 cm between neighbors on a smooth surface. Each figure is the mean of 3 random draws.
 
-| Site | Right answer ft | Measured ft | Difference ft | Per cent | Undecided ft | Missed ft | Extra ft | Note |
+| Site | Right answer ft | Measured ft | Difference ft | Percent | Undecided ft | Missed ft | Extra ft | Note |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
 | Tilted plane, square to the slope | 394 | 394 | 0 | 0.0 % | 0 | 0 | 0 |  |
 | Tilted plane, falling across a corner | 591 | 584 | -7 | -1.2 % | 7 | 0 | 0 | Short only by feet that were left undecided. |
@@ -68,7 +68,7 @@ All twelve: 2.7 % wrong, 3.5 % of the outline undecided.
 
 Round holes 4 to 14 m across with no value, together 8 % of the ground. Each figure is the mean of 3 random draws.
 
-| Site | Right answer ft | Measured ft | Difference ft | Per cent | Undecided ft | Missed ft | Extra ft | Note |
+| Site | Right answer ft | Measured ft | Difference ft | Percent | Undecided ft | Missed ft | Extra ft | Note |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
 | Tilted plane, square to the slope | 394 | 352 | -42 | -10.7 % | 185 | 0 | 0 | Short only by feet that were left undecided. |
 | Tilted plane, falling across a corner | 591 | 509 | -82 | -13.9 % | 147 | 0 | 0 | Short only by feet that were left undecided. |
@@ -89,7 +89,7 @@ All twelve: 0.1 % wrong, 15.2 % of the outline undecided.
 
 30 trees per hectare, 2 to 12 m high and 2 to 5 m wide, and buildings of 12 x 9 m, 2 per hectare, left standing in the data. Each figure is the mean of 3 random draws.
 
-| Site | Right answer ft | Measured ft | Difference ft | Per cent | Undecided ft | Missed ft | Extra ft | Note |
+| Site | Right answer ft | Measured ft | Difference ft | Percent | Undecided ft | Missed ft | Extra ft | Note |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
 | Tilted plane, square to the slope | 394 | 354 | -40 | -10.2 % | 65 | 0 | 0 | Short only by feet that were left undecided. |
 | Tilted plane, falling across a corner | 591 | 579 | -12 | -2.0 % | 43 | 0 | 0 | Short only by feet that were left undecided. |
@@ -110,7 +110,7 @@ All twelve: 0.1 % wrong, 7.8 % of the outline undecided.
 
 Noise, spikes and gaps together. Each figure is the mean of 3 random draws.
 
-| Site | Right answer ft | Measured ft | Difference ft | Per cent | Undecided ft | Missed ft | Extra ft | Note |
+| Site | Right answer ft | Measured ft | Difference ft | Percent | Undecided ft | Missed ft | Extra ft | Note |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
 | Tilted plane, square to the slope | 394 | 361 | -33 | -8.4 % | 191 | 0 | 24 | The left side runs straight down the slope. In one draw noise tips part of it past the rule. |
 | Tilted plane, falling across a corner | 591 | 447 | -144 | -24.4 % | 229 | 0 | 0 | Short only by feet that were left undecided. |
@@ -133,16 +133,16 @@ Ten made-up outlines on USGS 1 m elevation. The second method pours water over t
 
 It is a second opinion, not the truth. It has no word for doubt, so it always answers, also on flat ground and where the outline follows the fall. How far off it is by itself is shown further down.
 
-| Site | Survey | Second method ft | Measured ft | Difference ft | Per cent | Undecided ft | Same feet | Runoff through the runs | Note |
+| Site | Survey | Second method ft | Measured ft | Difference ft | Percent | Undecided ft | Same feet | Runoff through the runs | Note |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
 | River bluff, Greene County, Georgia | 2018-2020 | 785 | 687 | -98 | -12.5 % | 30 | 677 | 40 % | The feet that differ run almost straight down a bluff, at about half the 10 degrees: the second method counts the little that slips across. Beside them a gully leaves over the north side with most of the site's water. It is narrower than the shortest run, so no run covers it. The desk marks it as a place where water gathers. Undecided: 30 ft ground contradicts itself. |
-| Upper Coastal Plain, Sumter County, South Carolina | 2018-2022 | 1,293 | 1,188 | -105 | -8.1 % | 377 | 978 | 96 % | Farm ground with about one per cent of fall. The two agree on the west side, where it breaks to a creek. Elsewhere each calls short pieces that the other does not, and this method leaves the flattest ones open. Undecided: 197 ft too flat, 180 ft ground contradicts itself. |
+| Upper Coastal Plain, Sumter County, South Carolina | 2018-2022 | 1,293 | 1,188 | -105 | -8.1 % | 377 | 978 | 96 % | Farm ground with about one percent of fall. The two agree on the west side, where it breaks to a creek. Elsewhere each calls short pieces that the other does not, and this method leaves the flattest ones open. Undecided: 197 ft too flat, 180 ft ground contradicts itself. |
 | Flatwoods, Ware County, Georgia | 2018-2019 | 945 | 558 | -387 | -41.0 % | 807 | 397 | 5 % | Flatwoods with next to no relief. The routed water crosses wherever a hummock a hand high sends it, and this method calls short pieces of its own. Neither is worth building on. Walk this line. Undecided: 407 ft too flat, 400 ft ground contradicts itself. |
 | Mountain slope, Burke County, North Carolina | 2016-2017 | 354 | 393 | +39 | +11.0 % | 0 | 338 | 99 % | Steep ground and short runs. Each run ends a few feet later than the second method puts it, where the fall turns past the 10 degree rule. |
 | Cumberland Plateau, Marion County, Tennessee | 2015-2025 | 1,709 | 1,552 | -157 | -9.2 % | 16 | 1,532 | 99 % | On the north side the line drops into a small side valley. The second method counts short pieces where water slips across at a shallow angle, and this method calls that running along the line. Undecided: 16 ft ground contradicts itself. |
 | Sandhills, Chesterfield County, South Carolina | 2020-2022 | 904 | 718 | -186 | -20.6 % | 82 | 715 | 99 % | On the west side the curve follows the fall at about the 10 degrees of the rule, and the two methods come down on different sides of it. Undecided: 82 ft ground contradicts itself. |
 | Road corridor, Clay County, Alabama | 2020-2021 | 1,220 | 1,211 | -9 | -0.7 % | 0 | 1,194 | 98 % |  |
-| Pine uplands, Santa Rosa County, Florida | 2018 | 794 | 630 | -164 | -20.7 % | 341 | 600 | 30 % | The east and south sides fall one per cent or less and the readings contradict each other. The second method answers there regardless. Most of the site's water leaves in one of the undecided stretches. Undecided: 341 ft ground contradicts itself. |
+| Pine uplands, Santa Rosa County, Florida | 2018 | 794 | 630 | -164 | -20.7 % | 341 | 600 | 30 % | The east and south sides fall one percent or less and the readings contradict each other. The second method answers there regardless. Most of the site's water leaves in one of the undecided stretches. Undecided: 341 ft ground contradicts itself. |
 | Reservoir shore, Lincoln County, Georgia | 2018-2022 | 696 | 500 | -196 | -28.2 % | 413 | 487 | 17 % | The outline crosses the reservoir. USGS flattens water surfaces, so there is no fall to read. The second method sends water across it all the same, because its filled surface has to drain somewhere. Undecided: 377 ft too flat, 36 ft ground contradicts itself. |
 | Interstate frontage, Greene County, Georgia | 2018-2019 | 1,650 | 1,574 | -76 | -4.6 % | 128 | 1,515 | 57 % | Close in feet, not in water. The ditch beside the interstate leaves near the west corner in a strip narrower than the shortest run, with a large share of the runoff. The desk marks it as a place where water gathers. Undecided: 75 ft ground contradicts itself, 52 ft too flat. |
 
@@ -196,7 +196,7 @@ Every run carries a confidence. This table takes all runs on the control sites, 
 
 ## Projection error
 
-The maths is done on a flat plane centred on the site, and lengths are taken on the ellipsoid. This is the largest difference between the two over the four sides of a square, for a small site and for the largest one allowed, with the raster's own UTM grid beside it.
+The maths is done on a flat plane centered on the site, and lengths are taken on the ellipsoid. This is the largest difference between the two over the four sides of a square, for a small site and for the largest one allowed, with the raster's own UTM grid beside it.
 
 | Latitude | Side | Site plane | UTM grid | Bow of a straight side |
 | --- | ---: | ---: | ---: | ---: |
