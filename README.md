@@ -6,6 +6,10 @@ or uploads the boundary. The tool reads the ground from public USGS elevation da
 downhill side and measures each one in feet. The estimator corrects the runs on the map and sends a quote priced by
 the foot.
 
+> [!NOTE]
+> **Test data only.** The business, the people and every record in this repository and its
+> recording are made up. None of it is real client data. The ground elevation is public USGS data.
+
 ## Walkthrough
 
 ![The desk of Toeline Erosion Control: a site is outlined on its own ground, measured, corrected, priced and quoted](docs/silt-fence-estimator-walkthrough.gif)
